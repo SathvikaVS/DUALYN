@@ -1,5 +1,5 @@
 from collections import defaultdict
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from jobs.models import JobRole, JobSkill
 from jobs.services.role_profiles import sync_role_profiles_to_db
 from .gap_engine import gather_student_evidence, evaluate_role_readiness
@@ -23,9 +23,9 @@ class RoleFit(dict):
             raise AttributeError(name)
 
 
-def rank_roles_for(student: Any) -> List[Dict[str, Any]]:
+def rank_roles_for(student: Any, roles: Optional[List[JobRole]] = None) -> List[Dict[str, Any]]:
     """
-    Ranks every JobRole by how ready the student is, without saving anything to the database.
+    Ranks published JobRoles by how ready the student is, without saving anything to the database.
     Returns a list of dicts:
         {
             'role': <JobRole>,
@@ -40,13 +40,18 @@ def rank_roles_for(student: Any) -> List[Dict[str, Any]]:
     # 1. Gather student evidence once (reused across all role evaluations)
     student_evidence = gather_student_evidence(student)
 
-    # 2. Load all job roles and job skills in single queries (no N+1)
-    roles = list(JobRole.objects.all())
-    all_job_skills = list(JobSkill.objects.select_related('skill').all())
-    if not all_job_skills and not roles:
-        sync_role_profiles_to_db()
-        roles = list(JobRole.objects.all())
+    # 2. Load job roles and job skills in single queries (no N+1)
+    if roles is None:
+        roles = list(JobRole.objects.filter(is_published=True))
         all_job_skills = list(JobSkill.objects.select_related('skill').all())
+        if not all_job_skills and not roles:
+            sync_role_profiles_to_db()
+            roles = list(JobRole.objects.filter(is_published=True))
+            all_job_skills = list(JobSkill.objects.select_related('skill').all())
+    else:
+        all_job_skills = list(
+            JobSkill.objects.filter(job_role__in=roles).select_related('skill').all()
+        )
 
     job_skills_by_role = defaultdict(list)
     for js in all_job_skills:
@@ -89,9 +94,22 @@ def rank_roles_for(student: Any) -> List[Dict[str, Any]]:
             'covered_count': result['covered_count'],
             'missing_count': result['missing_count'],
             'top_gaps': top_3_gaps,
+            'total_skills': len(skills),
         }))
 
     # Sort descending by score, tie-break by role title for deterministic order
     ranked.sort(key=lambda r: (-r['score'], r['role'].title))
     return ranked
+
+
+def rank_company_roles_for(student: Any) -> List[Dict[str, Any]]:
+    """
+    Ranks published company-owned JobRoles for the student without saving anything to the database.
+    """
+    company_roles = list(
+        JobRole.objects.filter(is_published=True, owner__isnull=False)
+        .select_related('owner', 'owner__role_profile')
+    )
+    return rank_roles_for(student, roles=company_roles)
+
 

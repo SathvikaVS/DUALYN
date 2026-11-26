@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}My Cohorts — DUALYN{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+    <span class="section-label"><i class="bi bi-people"></i> Academic Cohorts</span>
+    <h1>My Cohorts</h1>
+    <p>Join your professor's cohort with a join code. Your individual details stay private unless you choose to share them.</p>
+</header>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <section class="card h-100">
+            <div class="card-header-clean">
+                <div>
+                    <h2 class="h5 mb-1">Join a cohort</h2>
+                    <p class="text-ink-muted small mb-0">Enter the code shared by your professor.</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'cohorts:join' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ join_form.join_code.id_for_label }}" class="form-label">Join code</label>
+                        {{ join_form.join_code }}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Join cohort
+                    </button>
+                </form>
+                <div class="mt-3 p-3 rounded bg-light border border-subtle small text-ink-muted">
+                    <i class="bi bi-shield-lock text-cobalt me-1"></i>
+                    <strong>Private by default:</strong> Joining only contributes anonymized group counts once at least 5 students have an analysis. Your resume text, email, and full reports are never shared with professors.
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-8">
+        <section class="card h-100">
+            <div class="card-header-clean d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="h5 mb-0">Joined cohorts</h2>
+                    <p class="text-ink-muted small mb-0">{{ memberships|length }} cohort{{ memberships|length|pluralize }}</p>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if memberships %}
+                <div class="d-flex flex-column gap-3">
+                    {% for membership in memberships %}
+                    <article class="p-3 rounded border border-subtle bg-light">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                            <div>
+                                <h3 class="h6 mb-1 text-ink">{{ membership.cohort.name }}</h3>
+                                <p class="text-ink-muted small mb-2">
+                                    Professor: <strong>{% if membership.cohort.professor.get_full_name %}{{ membership.cohort.professor.get_full_name }}{% else %}{{ membership.cohort.professor.username }}{% endif %}</strong>
+                                    {% if membership.cohort.professor.role_profile.organization %}
+                                    <span> · {{ membership.cohort.professor.role_profile.organization }}</span>
+                                    {% endif %}
+                                    <span> · Joined {{ membership.joined_at|date:"M d, Y" }}</span>
+                                </p>
+                                {% if membership.share_details %}
+                                <span class="badge badge-status-covered">
+                                    <i class="bi bi-eye me-1"></i> Sharing name, target role &amp; score
+                                </span>
+                                {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary border">
+                                    <i class="bi bi-eye-slash me-1"></i> Private (anonymous in group trends)
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <form method="post" action="{% url 'cohorts:toggle_share' membership.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    {% if membership.share_details %}
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-eye-slash me-1"></i> Make private
+                                    </button>
+                                    {% else %}
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye me-1"></i> Share summary details
+                                    </button>
+                                    {% endif %}
+                                </form>
+
+                                <form method="post" action="{% url 'cohorts:leave' membership.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-box-arrow-right me-1"></i> Leave
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state text-center py-4">
+                    <span class="empty-state-icon text-muted mb-2"><i class="bi bi-people fs-2"></i></span>
+                    <h5>Not in any cohorts yet</h5>
+                    <p class="text-ink-muted small mb-0">Ask your professor for a join code and enter it on the left to join a class cohort.</p>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

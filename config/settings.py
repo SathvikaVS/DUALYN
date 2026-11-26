@@ -52,7 +52,7 @@ INSTALLED_APPS = [
     'analysis',
     'recommendations',
     'feedback',
-
+    'cohorts',
 ]
 
 MIDDLEWARE = [

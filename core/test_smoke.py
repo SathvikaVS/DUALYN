@@ -59,6 +59,24 @@ class SmokeTests(TestCase):
 
         analysis = run_analysis(user, self.job)
         roadmap = generate_recommendations(analysis)
+        item = roadmap.items.first()
+        if not item:
+            from analysis.models import SkillGap
+            from recommendations.models import RoadmapItem
+            skill_gap, _ = SkillGap.objects.get_or_create(
+                analysis=analysis,
+                skill=self.django_skill,
+                defaults={'status': 'missing', 'priority': 'high'}
+            )
+            item = RoadmapItem.objects.create(
+                roadmap=roadmap,
+                skill_gap=skill_gap,
+                phase=1,
+                order=1,
+                why_it_matters='Essential for web dev',
+                learning_outcome='Build Django views',
+                task_idea='Build a blog'
+            )
 
         return {
             'user': user,
@@ -68,6 +86,7 @@ class SmokeTests(TestCase):
             'project': project,
             'analysis': analysis,
             'roadmap': roadmap,
+            'roadmap_item': item,
         }
 
     def _get_read_urls(self, context):
@@ -80,6 +99,8 @@ class SmokeTests(TestCase):
             reverse('resumes:list'),
             reverse('resumes:upload'),
             reverse('skills:my_skills'),
+            reverse('jobs:company_roles'),
+            reverse('cohorts:student_cohorts'),
             reverse('analysis:best_fit'),
             reverse('analysis:run'),
             reverse('analysis:report', kwargs={'pk': analysis.pk}),
@@ -95,6 +116,7 @@ class SmokeTests(TestCase):
             'admin:skills_skill_changelist',
             'admin:skills_studentskill_changelist',
             'admin:jobs_jobrole_changelist',
+            'admin:jobs_jobskill_changelist',
             'admin:resumes_resume_changelist',
             'admin:projects_project_changelist',
             'admin:analysis_skillanalysis_changelist',
@@ -102,6 +124,9 @@ class SmokeTests(TestCase):
             'admin:recommendations_learningroadmap_changelist',
             'admin:recommendations_recommendation_changelist',
             'admin:feedback_feedback_changelist',
+            'admin:feedback_recommendationrating_changelist',
+            'admin:cohorts_cohort_changelist',
+            'admin:cohorts_cohortmembership_changelist',
         ]
         for name in admin_changelists:
             urls.append(reverse(name))
@@ -115,6 +140,9 @@ class SmokeTests(TestCase):
             reverse('analysis:simulate', kwargs={'pk': context['analysis'].pk}),
             reverse('analysis:create_share_link', kwargs={'pk': context['analysis'].pk}),
             reverse('skills:remove_skill', kwargs={'pk': context['skill'].pk}),
+            reverse('feedback:rate_recommendation', kwargs={'item_id': context['roadmap_item'].pk}),
+            reverse('cohorts:join'),
+            reverse('cohorts:create'),
         ]
 
     def _assert_user_can_get_urls_and_state_changing_are_405(self, context):
@@ -169,6 +197,9 @@ class SmokeTests(TestCase):
             reverse('resumes:list'),
             reverse('resumes:upload'),
             reverse('skills:my_skills'),
+            reverse('jobs:company_roles'),
+            reverse('cohorts:student_cohorts'),
+            reverse('cohorts:professor_cohorts'),
             reverse('analysis:best_fit'),
             reverse('analysis:run'),
             reverse('analysis:history'),

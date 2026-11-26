@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Recommendation Helpfulness Triage — DUALYN Staff{% endblock %}
+
+{% block content %}
+<div class="triage-page">
+    <header class="page-heading mb-4">
+        <span class="section-label"><i class="bi bi-shield-check"></i> Staff triage</span>
+        <h1>Recommendation helpfulness triage</h1>
+        <p class="text-ink-muted">
+            Prioritize low-performing learning recommendations. Grouped by skill, sorted worst first, displaying only skills with at least 3 ratings.
+        </p>
+    </header>
+
+    {% if skills %}
+    <div class="card mb-4">
+        <div class="card-header-clean d-flex align-items-center justify-content-between">
+            <div>
+                <h2 class="h5 mb-0">Flagged skills for review</h2>
+                <p class="text-ink-muted small mb-0">{{ skills|length }} skill{{ skills|length|pluralize }} meeting the 3+ rating threshold.</p>
+            </div>
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                <i class="bi bi-sort-down me-1"></i>Sorted: Worst helpfulness first
+            </span>
+        </div>
+        <div class="table-responsive">
+            <table class="table dualyn-table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th style="min-width: 180px;">Skill</th>
+                        <th style="min-width: 160px;">Helpfulness</th>
+                        <th>Helpful</th>
+                        <th>Unhelpful</th>
+                        <th>Total</th>
+                        <th style="min-width: 250px;">Recommendations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in skills %}
+                    <tr>
+                        <td>
+                            <strong class="text-ink">{{ entry.skill.name }}</strong>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-grow-1" style="height: 8px;">
+                                    <div class="progress-bar {% if entry.helpful_percentage < 50 %}bg-danger{% elif entry.helpful_percentage < 75 %}bg-warning{% else %}bg-success{% endif %}" role="progressbar" style="width: {{ entry.helpful_percentage }}%;" aria-valuenow="{{ entry.helpful_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <span class="small fw-bold text-nowrap {% if entry.helpful_percentage < 50 %}text-danger{% elif entry.helpful_percentage < 75 %}text-warning{% else %}text-success{% endif %}">
+                                    {{ entry.helpful_percentage }}%
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                <i class="bi bi-hand-thumbs-up me-1"></i>{{ entry.helpful_count }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                <i class="bi bi-hand-thumbs-down me-1"></i>{{ entry.unhelpful_count }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="fw-semibold">{{ entry.total_ratings }}</span>
+                        </td>
+                        <td>
+                            <details class="clean-accordion">
+                                <summary class="small">{{ entry.items|length }} recommendation variant{{ entry.items|length|pluralize }}</summary>
+                                <ul class="list-unstyled mt-2 mb-0 small text-ink-muted">
+                                    {% for it in entry.items %}
+                                    <li class="p-2 mb-1 bg-surface-muted rounded border">
+                                        {% if it.item.task_idea %}
+                                        <strong>Task:</strong> {{ it.item.task_idea }}<br>
+                                        {% endif %}
+                                        {% if it.item.learning_outcome %}
+                                        <strong>Outcome:</strong> {{ it.item.learning_outcome }}<br>
+                                        {% endif %}
+                                        <div class="mt-1 d-flex gap-2">
+                                            <span class="text-success"><i class="bi bi-hand-thumbs-up me-1"></i>{{ it.helpful_count }}</span>
+                                            <span class="text-danger"><i class="bi bi-hand-thumbs-down me-1"></i>{{ it.unhelpful_count }}</span>
+                                            <span class="text-muted">({{ it.helpful_percentage }}%)</span>
+                                        </div>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </details>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="card p-5 text-center">
+        <div class="empty-state">
+            <span class="empty-state-icon text-cobalt mb-3"><i class="bi bi-check2-circle fs-1"></i></span>
+            <h3>No skills require triage</h3>
+            <p class="text-ink-muted mb-0">
+                There are currently no skills with at least 3 ratings meeting the review threshold.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

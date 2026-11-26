@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit {{ role.title }} — DUALYN{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'jobs:manage_roles' %}" class="btn btn-sm btn-link text-ink-muted text-decoration-none ps-0">
+        <i class="bi bi-arrow-left me-1"></i> Back to roles
+    </a>
+</div>
+
+<header class="page-heading page-heading-actions">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="section-label"><i class="bi bi-pencil-square"></i> Role Editor</span>
+            {% if role.is_published %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                <i class="bi bi-check-circle me-1"></i> Published
+            </span>
+            {% else %}
+            <span class="badge bg-secondary-subtle text-secondary border">
+                <i class="bi bi-eye-slash me-1"></i> Unpublished
+            </span>
+            {% endif %}
+        </div>
+        <h1>{{ role.title }}</h1>
+        <p class="text-ink-muted mb-0">Manage job requirements, required competencies, and visibility.</p>
+    </div>
+    <div class="page-heading-buttons">
+        {% if role.is_published %}
+        <form method="post" action="{% url 'jobs:unpublish_role' role.pk %}" class="d-inline">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'jobs:edit_role' role.pk %}">
+            <button type="submit" class="btn btn-outline-warning">
+                <i class="bi bi-eye-slash me-1"></i> Unpublish Role
+            </button>
+        </form>
+        {% else %}
+        <form method="post" action="{% url 'jobs:publish_role' role.pk %}" class="d-inline">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'jobs:edit_role' role.pk %}">
+            <button type="submit" class="btn btn-outline-success">
+                <i class="bi bi-check2 me-1"></i> Publish Role
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</header>
+
+<div class="row g-4">
+    <!-- Role Details Column -->
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header-clean">
+                <h2 class="h5 mb-0">Role Details</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'jobs:edit_role' role.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_role">
+
+                    <div class="mb-3">
+                        <label for="{{ role_form.title.id_for_label }}" class="form-label fw-semibold">Role Title <span class="text-danger">*</span></label>
+                        {{ role_form.title }}
+                        {% if role_form.title.errors %}
+                        <div class="text-danger small mt-1">{{ role_form.title.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ role_form.description.id_for_label }}" class="form-label fw-semibold">Description</label>
+                        {{ role_form.description }}
+                        {% if role_form.description.errors %}
+                        <div class="text-danger small mt-1">{{ role_form.description.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-check form-switch mb-4">
+                        {{ role_form.is_published }}
+                        <label class="form-check-label fw-semibold" for="{{ role_form.is_published.id_for_label }}">
+                            Role is published
+                        </label>
+                        <div class="form-text small">Unpublished roles are hidden from students and matching checks.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Required Skills Column -->
+    <div class="col-lg-7">
+        <div class="card mb-4">
+            <div class="card-header-clean d-flex justify-content-between align-items-center">
+                <h2 class="h5 mb-0">Required Skills ({{ job_skills|length }})</h2>
+                <span class="text-muted small">Competencies used for candidate matching</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table dualyn-table mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Skill</th>
+                            <th>Importance</th>
+                            <th>Required Level</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for js in job_skills %}
+                        <tr>
+                            <td>
+                                <strong class="text-ink">{{ js.skill.name }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge {% if js.importance_weight >= 4 %}bg-danger-subtle text-danger border border-danger-subtle{% elif js.importance_weight == 3 %}bg-primary-subtle text-primary border border-primary-subtle{% else %}bg-secondary-subtle text-secondary border{% endif %}">
+                                    Weight {{ js.importance_weight }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    {{ js.required_level|default:"Intermediate" }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <form method="post" action="{% url 'jobs:remove_job_skill' role.pk js.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove this skill">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-ink-muted">
+                                No required skills attached yet. Add competencies below to enable candidate matching.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Add Skill Card -->
+        <div class="card">
+            <div class="card-header-clean">
+                <h3 class="h6 mb-0"><i class="bi bi-plus-circle me-1"></i> Add or Update Required Skill</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'jobs:edit_role' role.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_skill">
+
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Skill <span class="text-danger">*</span></label>
+                            {{ skill_form.skill }}
+                            {% if skill_form.skill.errors %}
+                            <div class="text-danger small mt-1">{{ skill_form.skill.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Importance</label>
+                            {{ skill_form.importance_weight }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Level</label>
+                            {{ skill_form.required_level }}
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-plus-lg"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

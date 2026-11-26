@@ -320,6 +320,25 @@
                             {% if item.why_it_matters %}<p>{{ item.why_it_matters }}</p>{% endif %}
                             {% if item.learning_outcome %}<p><strong>What you’ll learn:</strong> {{ item.learning_outcome }}</p>{% endif %}
                             {% if item.task_idea %}<div class="roadmap-project"><i class="bi bi-hammer"></i><span><strong>Try building:</strong> {{ item.task_idea }}</span></div>{% endif %}
+                            <div class="roadmap-item-rating mt-3 pt-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <span class="small text-ink-muted"><i class="bi bi-hand-thumbs-up me-1"></i>Was this helpful?</span>
+                                <div class="d-flex align-items-center gap-1">
+                                    <form method="post" action="{% url 'feedback:rate_recommendation' item.pk %}" class="d-inline mb-0">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="helpful" value="true">
+                                        <button type="submit" class="btn btn-sm btn-outline-success {% if item.pk in helpful_item_ids %}active{% endif %}" title="Helpful" aria-label="Helpful recommendation">
+                                            <i class="bi bi-hand-thumbs-up{% if item.pk in helpful_item_ids %}-fill{% endif %} me-1"></i>Yes
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{% url 'feedback:rate_recommendation' item.pk %}" class="d-inline mb-0">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="helpful" value="false">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger {% if item.pk in unhelpful_item_ids %}active{% endif %}" title="Not helpful" aria-label="Unhelpful recommendation">
+                                            <i class="bi bi-hand-thumbs-down{% if item.pk in unhelpful_item_ids %}-fill{% endif %} me-1"></i>No
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
                         </article>
                         {% endfor %}
                     </div>

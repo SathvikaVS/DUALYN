@@ -215,7 +215,8 @@ class ShareLinkTests(TestCase):
             expires_at=timezone.now() + timedelta(days=7)
         )
         url = reverse('public_share', kwargs={'token': link.token})
-        self.assertNotIn(str(self.analysis.pk), url)
+        self.assertNotIn(f'/{self.analysis.pk}/', url)
+        self.assertNotEqual(link.token, str(self.analysis.pk))
         self.assertEqual(url, f'/share/{link.token}/')
 
     def test_report_page_lists_active_links_with_copy_and_revoke(self):

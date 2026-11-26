@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Professor Cohorts — DUALYN{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+    <span class="section-label"><i class="bi bi-mortarboard"></i> Professor Workspace</span>
+    <h1>My Cohorts</h1>
+    <p>Create class cohorts, share join codes with students, and monitor privacy-preserving skill readiness trends.</p>
+</header>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <section class="card h-100">
+            <div class="card-header-clean">
+                <div>
+                    <h2 class="h5 mb-1">Create a cohort</h2>
+                    <p class="text-ink-muted small mb-0">A unique join code is generated automatically.</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'cohorts:create' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label">Cohort name</label>
+                        {{ form.name }}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-lg me-1"></i> Create cohort
+                    </button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-8">
+        <section class="card h-100">
+            <div class="card-header-clean d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="h5 mb-0">Your cohorts</h2>
+                    <p class="text-ink-muted small mb-0">{{ cohorts|length }} cohort{{ cohorts|length|pluralize }}</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table dualyn-table mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Cohort</th>
+                            <th>Join Code</th>
+                            <th>Members</th>
+                            <th>Created</th>
+                            <th class="text-end">Dashboard</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cohort in cohorts %}
+                        <tr>
+                            <td><strong class="text-ink">{{ cohort.name }}</strong></td>
+                            <td><span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace">{{ cohort.join_code }}</span></td>
+                            <td><span class="fw-semibold">{{ cohort.member_count }} student{{ cohort.member_count|pluralize }}</span></td>
+                            <td class="text-ink-muted small">{{ cohort.created_at|date:"M d, Y" }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'cohorts:professor_dashboard' cohort.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-bar-chart me-1"></i> View dashboard
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="empty-state">
+                                    <span class="empty-state-icon text-muted mb-2"><i class="bi bi-mortarboard fs-2"></i></span>
+                                    <h5>No cohorts yet</h5>
+                                    <p class="text-ink-muted small mb-0">Create your first cohort on the left to generate a student join code.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Job Role — DUALYN{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'jobs:manage_roles' %}" class="btn btn-sm btn-link text-ink-muted text-decoration-none ps-0">
+        <i class="bi bi-arrow-left me-1"></i> Back to roles
+    </a>
+</div>
+
+<header class="page-heading">
+    <span class="section-label"><i class="bi bi-plus-circle"></i> New Role</span>
+    <h1>Create Job Role</h1>
+    <p>Define a new career profile and its competency requirements for candidate matching.</p>
+</header>
+
+{% if not is_verified %}
+<div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+    <i class="bi bi-clock-history fs-4 me-3 text-warning"></i>
+    <div>
+        <h5 class="alert-heading h6 mb-1 fw-bold">Account Pending Verification</h5>
+        <p class="mb-0 small">
+            Your company account is currently pending verification. You cannot create or publish job roles until an administrator verifies your account.
+        </p>
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <form method="post" action="{% url 'jobs:create_role' %}">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Role Title <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="text-danger small mt-1">{{ form.title.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">Job Description</label>
+                        {{ form.description }}
+                        <div class="form-text small">Explain key technical areas, day-to-day work, and candidate expectations.</div>
+                        {% if form.description.errors %}
+                        <div class="text-danger small mt-1">{{ form.description.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-check form-switch mb-4">
+                        {{ form.is_published }}
+                        <label class="form-check-label fw-semibold" for="{{ form.is_published.id_for_label }}">
+                            Publish role immediately
+                        </label>
+                        <div class="form-text small">Published roles are visible to matching students on the Company Roles page.</div>
+                    </div>
+
+                    <h5 class="h6 fw-bold border-top pt-3 mb-3">Add Initial Required Skill (Optional)</h5>
+                    <div class="row g-2 mb-4">
+                        <div class="col-md-5">
+                            <label class="form-label small text-muted">Skill</label>
+                            {{ skill_form.skill }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted">Importance</label>
+                            {{ skill_form.importance_weight }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Required Level</label>
+                            {{ skill_form.required_level }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" {% if not is_verified %}disabled{% endif %}>
+                            <i class="bi bi-check-lg me-1"></i> Create Role & Manage Skills
+                        </button>
+                        <a href="{% url 'jobs:manage_roles' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

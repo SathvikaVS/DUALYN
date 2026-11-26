@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Job Roles — DUALYN{% endblock %}
+
+{% block content %}
+<header class="page-heading page-heading-actions">
+    <div>
+        <span class="section-label"><i class="bi bi-building"></i> Company Management</span>
+        <h1>Job Roles</h1>
+        <p>Define role requirements, competencies, and publication status for student matching.</p>
+    </div>
+    {% if is_verified %}
+    <div class="page-heading-buttons">
+        <a href="{% url 'jobs:create_role' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Create New Role
+        </a>
+    </div>
+    {% endif %}
+</header>
+
+{% if not is_verified %}
+<div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+    <i class="bi bi-clock-history fs-4 me-3 text-warning"></i>
+    <div>
+        <h5 class="alert-heading h6 mb-1 fw-bold">Account Pending Verification</h5>
+        <p class="mb-0 small">
+            Your company account is pending verification by our administrators. You cannot publish or create job roles until verification is completed.
+        </p>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header-clean d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="h5 mb-0">{% if is_admin %}All Company Roles (Administrator View){% else %}Your Published & Draft Roles{% endif %}</h2>
+            <p class="text-ink-muted small mb-0">{{ roles|length }} role{{ roles|length|pluralize }} defined</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table dualyn-table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th style="min-width: 220px;">Role Title</th>
+                    {% if is_admin %}<th>Owner</th>{% endif %}
+                    <th>Status</th>
+                    <th>Required Skills</th>
+                    <th>Created</th>
+                    <th class="text-end" style="min-width: 180px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for role in roles %}
+                <tr>
+                    <td>
+                        <strong class="text-ink">{{ role.title }}</strong>
+                        {% if role.description %}
+                        <div class="text-ink-muted small">{{ role.description|truncatechars:80 }}</div>
+                        {% endif %}
+                    </td>
+                    {% if is_admin %}
+                    <td>
+                        <span class="badge bg-light text-dark border">
+                            {{ role.owner.username }}
+                        </span>
+                    </td>
+                    {% endif %}
+                    <td>
+                        {% if role.is_published %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                            <i class="bi bi-check-circle me-1"></i> Published
+                        </span>
+                        {% else %}
+                        <span class="badge bg-secondary-subtle text-secondary border">
+                            <i class="bi bi-eye-slash me-1"></i> Unpublished
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="fw-semibold">{{ role.job_skills.count }} skill{{ role.job_skills.count|pluralize }}</span>
+                    </td>
+                    <td class="text-ink-muted small">
+                        {{ role.created_at|date:"M d, Y" }}
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-2">
+                            <a href="{% url 'jobs:edit_role' role.pk %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil me-1"></i> Edit
+                            </a>
+                            {% if role.is_published %}
+                            <form method="post" action="{% url 'jobs:unpublish_role' role.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-warning" title="Unpublish this role">
+                                    <i class="bi bi-eye-slash me-1"></i> Unpublish
+                                </button>
+                            </form>
+                            {% else %}
+                            {% if is_verified %}
+                            <form method="post" action="{% url 'jobs:publish_role' role.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-success" title="Publish this role">
+                                    <i class="bi bi-check2 me-1"></i> Publish
+                                </button>
+                            </form>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if is_admin %}6{% else %}5{% endif %}" class="text-center py-5">
+                        <div class="empty-state">
+                            <span class="empty-state-icon text-muted mb-2"><i class="bi bi-briefcase fs-2"></i></span>
+                            <h5>No roles created yet</h5>
+                            <p class="text-ink-muted small mb-3">Create your first role and define its required skills to start matching with students.</p>
+                            {% if is_verified %}
+                            <a href="{% url 'jobs:create_role' %}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-plus-lg me-1"></i> Create Role
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

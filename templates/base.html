@@ -53,6 +53,25 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.app_name == 'jobs' and request.resolver_match.url_name == 'company_roles' %}active{% endif %}" href="{% url 'jobs:company_roles' %}" {% if request.resolver_match.app_name == 'jobs' and request.resolver_match.url_name == 'company_roles' %}aria-current="page"{% endif %}>
+                            <i class="bi bi-briefcase"></i> Company roles
+                        </a>
+                    </li>
+                    {% if user.role_profile.role == 'company' or user.is_staff or user.role_profile.role == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.app_name == 'jobs' and request.resolver_match.url_name != 'company_roles' %}active{% endif %}" href="{% url 'jobs:manage_roles' %}" {% if request.resolver_match.app_name == 'jobs' and request.resolver_match.url_name != 'company_roles' %}aria-current="page"{% endif %}>
+                            <i class="bi bi-building"></i> Manage Roles
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if user.role_profile.role == 'professor' %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.app_name == 'cohorts' and 'professor' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'cohorts:professor_cohorts' %}" {% if request.resolver_match.app_name == 'cohorts' and 'professor' in request.resolver_match.url_name %}aria-current="page"{% endif %}>
+                            <i class="bi bi-mortarboard"></i> Cohorts
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'history' or request.resolver_match.url_name == 'compare' %}active{% endif %}" href="{% url 'analysis:history' %}" {% if request.resolver_match.url_name == 'history' or request.resolver_match.url_name == 'compare' %}aria-current="page"{% endif %}>
                             <i class="bi bi-graph-up-arrow"></i> My progress
                         </a>
@@ -62,6 +81,13 @@
                             <i class="bi bi-chat-heart"></i> Feedback
                         </a>
                     </li>
+                    {% if user.is_staff or user.role_profile.role == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'triage' %}active{% endif %}" href="{% url 'feedback:triage' %}" {% if request.resolver_match.url_name == 'triage' %}aria-current="page"{% endif %}>
+                            <i class="bi bi-shield-check"></i> Triage
+                        </a>
+                    </li>
+                    {% endif %}
                     <li class="nav-item dropdown">
                         <button class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'my_skills' or request.resolver_match.app_name == 'resumes' or request.resolver_match.url_name == 'profile' %}active{% endif %}" type="button" id="profileMenu" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-person-circle"></i> My profile
@@ -69,6 +95,7 @@
                         <ul class="dropdown-menu dropdown-menu-end nav-profile-menu" aria-labelledby="profileMenu">
                             <li><a class="dropdown-item" href="{% url 'skills:my_skills' %}"><i class="bi bi-code-slash"></i> My skills</a></li>
                             <li><a class="dropdown-item" href="{% url 'resumes:list' %}"><i class="bi bi-file-earmark-text"></i> My resumes</a></li>
+                            <li><a class="dropdown-item" href="{% url 'cohorts:student_cohorts' %}"><i class="bi bi-people"></i> My cohorts</a></li>
                             <li><a class="dropdown-item" href="{% url 'students:profile' %}"><i class="bi bi-person"></i> Personal details</a></li>
                         </ul>
                     </li>

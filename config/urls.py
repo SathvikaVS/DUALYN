@@ -20,11 +20,13 @@ from django.conf import settings
 from django.conf.urls.static import static
 from core.views import dashboard_view
 from analysis.views import public_share_view
+from feedback.views import recommendation_triage_view
 
 
 urlpatterns = [
     path('', dashboard_view, name='dashboard'),
     path('share/<str:token>/', public_share_view, name='public_share'),
+    path('triage/', recommendation_triage_view, name='triage'),
     path('admin/', admin.site.urls),
     path('students/', include('students.urls')),
     path('resumes/', include('resumes.urls')),
@@ -32,6 +34,8 @@ urlpatterns = [
     path('analysis/', include('analysis.urls')),
     path('accounts/', include('accounts.urls')),
     path('feedback/', include('feedback.urls')),
+    path('jobs/', include('jobs.urls')),
+    path('cohorts/', include('cohorts.urls')),
 ]
 
 if settings.DEBUG:

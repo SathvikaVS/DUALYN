@@ -40,6 +40,20 @@ def report_view(request, pk):
         expires_at__gt=timezone.now()
     )
 
+    helpful_item_ids = set()
+    unhelpful_item_ids = set()
+    if hasattr(analysis, 'roadmap') and analysis.roadmap:
+        from feedback.models import RecommendationRating
+        ratings = RecommendationRating.objects.filter(
+            student=request.user,
+            roadmap_item__roadmap=analysis.roadmap
+        ).values_list('roadmap_item_id', 'helpful')
+        for item_id, helpful in ratings:
+            if helpful:
+                helpful_item_ids.add(item_id)
+            else:
+                unhelpful_item_ids.add(item_id)
+
     return render(request, 'analysis/report.html', {
         'analysis': analysis,
         'gaps': gaps,
@@ -49,6 +63,8 @@ def report_view(request, pk):
         'unproven': unproven,
         'unproven_claims': unproven,
         'active_share_links': active_share_links,
+        'helpful_item_ids': helpful_item_ids,
+        'unhelpful_item_ids': unhelpful_item_ids,
     })
 
 
