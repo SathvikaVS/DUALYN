@@ -36,6 +36,7 @@ urlpatterns = [
     path('feedback/', include('feedback.urls')),
     path('jobs/', include('jobs.urls')),
     path('cohorts/', include('cohorts.urls')),
+    path('blog/', include('Blog.urls')),
 ]
 
 if settings.DEBUG:

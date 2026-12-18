@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete post — DUALYN{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/blog.css' %}">{% endblock %}
+
+{% block content %}
+<div class="blog-page blog-detail-wrap">
+    <a class="blog-back-link" href="{{ object.get_absolute_url }}"><i class="bi bi-arrow-left"></i> Back to post</a>
+    <section class="blog-form-card text-center">
+        <span class="blog-author-avatar mx-auto mb-3" style="width:54px;height:54px;font-size:1.3rem"><i class="bi bi-trash3"></i></span>
+        <h1 class="h2">Delete this post?</h1>
+        <p class="text-secondary">“{{ object.title }}” will be permanently removed, including its comments and reactions.</p>
+        <form method="post" class="blog-form-actions justify-content-center">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Delete post</button>
+            <a class="btn btn-outline-secondary" href="{{ object.get_absolute_url }}">Keep post</a>
+        </form>
+    </section>
+</div>
+{% endblock %}

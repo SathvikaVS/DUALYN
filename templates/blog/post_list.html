@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Community stories — DUALYN{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/blog.css' %}">{% endblock %}
+
+{% block content %}
+<div class="blog-page">
+    <section class="blog-hero">
+        <div class="blog-hero-copy">
+            <span class="blog-eyebrow"><i class="bi bi-stars"></i> The DUALYN community</span>
+            <h1>Real people. <span>Shared progress.</span></h1>
+            <p>A welcoming space for students, collaborators, and the DUALYN team to share what they’ve learned, celebrate wins, and help each other take the next step.</p>
+            <div class="blog-hero-actions">
+                {% if user.is_authenticated %}
+                <a class="btn btn-primary px-3" href="{% url 'blog:post_create' %}"><i class="bi bi-pencil-square me-1"></i> Share your story</a>
+                <a class="btn btn-outline-primary px-3" href="?mine=1"><i class="bi bi-person-lines-fill me-1"></i> My posts</a>
+                <a class="btn btn-outline-secondary px-3" href="{% url 'blog:job_analytics' %}"><i class="bi bi-graph-up-arrow me-1"></i> Job insights</a>
+                {% else %}
+                <a class="btn btn-primary px-3" href="{% url 'accounts:login' %}?next={% url 'blog:post_create' %}"><i class="bi bi-pencil-square me-1"></i> Join the conversation</a>
+                <a class="btn btn-outline-primary px-3" href="#community-feed">Explore stories</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="blog-hero-art" aria-hidden="true"><i class="bi bi-chat-square-heart"></i></div>
+    </section>
+
+    <div class="blog-toolbar" id="community-feed">
+        <form class="blog-search" method="get" action="{% url 'blog:post_list' %}">
+            {% if active_type %}<input type="hidden" name="type" value="{{ active_type }}">{% endif %}
+            {% if request.GET.tag %}<input type="hidden" name="tag" value="{{ request.GET.tag }}">{% endif %}
+            <label class="visually-hidden" for="blog-search">Search stories</label>
+            <input id="blog-search" class="blog-input" type="search" name="q" value="{{ search }}" placeholder="Search stories, skills, or companies">
+            <button class="btn btn-primary px-3" type="submit"><i class="bi bi-search"></i><span class="visually-hidden">Search</span></button>
+        </form>
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm {% if request.GET.saved == '1' %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?saved=1"><i class="bi bi-bookmark me-1"></i>Saved</a>
+            <a class="btn btn-sm {% if sort == 'popular' %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?sort=popular"><i class="bi bi-fire me-1"></i>Popular</a>
+        </div>
+    </div>
+
+    <nav class="blog-filters" aria-label="Filter stories">
+        <a class="blog-filter {% if not active_type %}is-active{% endif %}" href="{% url 'blog:post_list' %}">All stories</a>
+        {% for value, label in post_types %}
+        <a class="blog-filter {% if active_type == value %}is-active{% endif %}" href="?type={{ value }}">{{ label }}</a>
+        {% endfor %}
+    </nav>
+
+    <div class="blog-layout">
+        <section class="blog-feed" aria-label="Community posts">
+            {% for post in posts %}
+            <article class="blog-post-card">
+                <div class="blog-post-top">
+                    <span class="blog-type blog-type-{{ post.post_type }}"><i class="bi bi-chat-left-text"></i>{{ post.get_post_type_display }}</span>
+                    {% if post.is_pinned %}<span class="blog-card-pin"><i class="bi bi-pin-angle-fill"></i> Featured</span>{% endif %}
+                    {% if post.status == 'draft' %}<span class="blog-type">Draft · only you can see this</span>{% endif %}
+                </div>
+                <div class="blog-post-meta">
+                    <span class="blog-author-avatar" aria-hidden="true">{{ post.author.username|slice:":1" }}</span>
+                    <strong>{{ post.author.get_full_name|default:post.author.username }}</strong>
+                    <span aria-hidden="true">·</span>
+                    <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"M j, Y" }}</time>
+                    {% if post.company_name %}<span aria-hidden="true">·</span><span>{{ post.company_name }}</span>{% endif %}
+                </div>
+                <h2 class="mt-3"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+                <p class="blog-post-excerpt">{{ post.body|truncatewords:42 }}</p>
+                <div class="blog-post-bottom">
+                    <div class="blog-tags">
+                        {% for tag in post.tags.all %}<a class="blog-tag" href="?tag={{ tag.slug }}">#{{ tag.name }}</a>{% endfor %}
+                    </div>
+                    <div class="blog-post-stats" aria-label="Post activity">
+                        <span><i class="bi bi-heart me-1"></i>{{ post.like_count }}</span>
+                        <span><i class="bi bi-chat me-1"></i>{{ post.comment_count }}</span>
+                        <span><i class="bi bi-eye me-1"></i>{{ post.views_count }}</span>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="blog-empty">
+                <i class="bi bi-chat-square-text"></i>
+                <h2>No stories here just yet</h2>
+                <p>Be the first to share an experience, a helpful tip, or an opportunity with the community.</p>
+                {% if user.is_authenticated %}
+                <a class="btn btn-primary btn-sm" href="{% url 'blog:post_create' %}">Write the first post</a>
+                {% else %}
+                <a class="btn btn-primary btn-sm" href="{% url 'accounts:login' %}?next={% url 'blog:post_create' %}">Sign in to post</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            {% if is_paginated %}
+            <nav class="blog-pagination" aria-label="Pagination">
+                {% if page_obj.has_previous %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Previous page"><i class="bi bi-arrow-left"></i></a>{% endif %}
+                <span class="is-current" aria-current="page">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="Next page"><i class="bi bi-arrow-right"></i></a>{% endif %}
+            </nav>
+            {% endif %}
+        </section>
+
+        <aside class="blog-sidebar">
+            <section class="blog-panel">
+                <div class="blog-panel-title"><h2><i class="bi bi-hash me-1 text-primary"></i>Trending topics</h2></div>
+                <div class="blog-topic-list">
+                    {% for tag in popular_tags %}
+                    <a class="blog-topic-link" href="?tag={{ tag.slug }}"><span># {{ tag.name }}</span><span class="blog-topic-count">{{ tag.n }} posts</span></a>
+                    {% empty %}
+                    <p class="text-secondary small mb-0">Topics from the community will show up here.</p>
+                    {% endfor %}
+                </div>
+            </section>
+            <section class="blog-panel">
+                <div class="blog-panel-title"><h2><i class="bi bi-lightning-charge me-1 text-warning"></i>Opportunities</h2></div>
+                <div class="blog-opportunity-list">
+                    {% for post in upcoming %}
+                    <div class="blog-opportunity">
+                        <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+                        <small>{{ post.company_name|default:"Community opportunity" }}{% if post.deadline %} · Apply by {{ post.deadline|date:"M j" }}{% endif %}</small>
+                    </div>
+                    {% empty %}
+                    <p class="text-secondary small mb-0">New opportunities shared by collaborators will appear here.</p>
+                    {% endfor %}
+                </div>
+            </section>
+            <div class="blog-sidebar-note"><i class="bi bi-shield-check"></i> Keep it kind, useful, and respectful. Your experience may be exactly what helps someone else move forward.</div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

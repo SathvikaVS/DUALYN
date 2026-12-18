@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'recommendations',
     'feedback',
     'cohorts',
+    'Blog.apps.BlogConfig',
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}Edit story{% else %}Share with the community{% endif %} — DUALYN{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/blog.css' %}">{% endblock %}
+
+{% block content %}
+<div class="blog-page blog-detail-wrap">
+    <a class="blog-back-link" href="{% url 'blog:post_list' %}"><i class="bi bi-arrow-left"></i> Back to community</a>
+    <section class="blog-form-card">
+        <span class="blog-eyebrow"><i class="bi bi-pencil-square"></i> Your voice matters</span>
+        <h1 class="mt-2 mb-2">{% if object %}Edit your story{% else %}Share with the community{% endif %}</h1>
+        <p class="text-secondary small mb-4">Share an experience, useful information, an interview lesson, or an opportunity that could help someone else.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="blog-form-grid">
+                {% for field in form %}
+                <div class="blog-field {% if field.name == 'body' or field.name == 'tags_text' %}is-wide{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {% for error in field.errors %}<div class="blog-field-error">{{ error }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="blog-form-actions">
+                <button class="btn btn-primary px-4" type="submit">{% if object %}Save changes{% else %}Share post{% endif %}<i class="bi bi-arrow-right ms-2"></i></button>
+                <a class="btn btn-outline-secondary" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'blog:post_list' %}{% endif %}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

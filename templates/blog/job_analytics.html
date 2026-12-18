@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Job market insights — DUALYN{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/blog.css' %}">{% endblock %}
+
+{% block content %}
+<div class="blog-page">
+    <a class="blog-back-link" href="{% url 'blog:post_list' %}"><i class="bi bi-arrow-left"></i> Back to community</a>
+    <section class="blog-hero">
+        <div class="blog-hero-copy">
+            <span class="blog-eyebrow"><i class="bi bi-bar-chart-line"></i> Career insights</span>
+            <h1>Explore the <span>job market.</span></h1>
+            <p>Find patterns in roles, skills, and opportunities to guide your next career move.</p>
+        </div>
+        <div class="blog-hero-art" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></div>
+    </section>
+    {% if jobs_missing %}
+    <div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>Job market insights are not available yet. Check back when job listings are connected.</div>
+    {% else %}
+    <section class="blog-form-card">
+        <h2>Filter opportunities</h2>
+        <form method="get">
+            <div class="blog-form-grid">
+                {% for field in form %}
+                <div class="blog-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="blog-field-error">{{ error }}</div>{% endfor %}</div>
+                {% endfor %}
+            </div>
+            <div class="blog-form-actions"><button class="btn btn-primary" type="submit">Apply filters <i class="bi bi-sliders ms-1"></i></button></div>
+        </form>
+    </section>
+    <div class="blog-analytics-grid">
+        <div class="blog-analytics-stat"><strong>{{ data.total }}</strong><span>Matching roles</span></div>
+        {% if data.salary.avg_min %}<div class="blog-analytics-stat"><strong>{{ data.salary.avg_min }}</strong><span>Average starting salary</span></div>{% endif %}
+        {% for insight in data.insights %}<div class="blog-analytics-stat"><strong><i class="bi bi-lightbulb text-warning"></i></strong><span>{{ insight }}</span></div>{% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
