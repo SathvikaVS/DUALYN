@@ -208,3 +208,28 @@ class SmokeTests(TestCase):
         for url in gated_urls:
             response = client.get(url)
             self.assertEqual(response.status_code, 302, f"Gated URL '{url}' should redirect anonymous user")
+
+
+class SharedNavigationTests(TestCase):
+    def test_footer_is_centered_brand_and_tagline_without_duplicate_links(self):
+        response = self.client.get(reverse('dashboard'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Know your skills, close the gap')
+        self.assertContains(response, 'class="footer-content"')
+        self.assertNotContains(response, 'class="footer-link"')
+
+    def test_authenticated_navigation_groups_account_actions_under_username(self):
+        user = User.objects.create_user(username='navstudent', password='pass12345')
+        UserRole.objects.create(user=user, role=UserRole.STUDENT)
+        self.client.force_login(user)
+
+        response = self.client.get(reverse('dashboard'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="userMenu"')
+        self.assertContains(response, 'navstudent')
+        self.assertContains(response, 'My profile')
+        self.assertContains(response, 'Sign out')
+        self.assertContains(response, 'id="exploreMenu"')
+        self.assertNotContains(response, 'class="user-badge-wrap"')
