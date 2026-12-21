@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Collaborator Area — DUALYN{% endblock %}
+
+{% block extra_head %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/collaborators.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="collab-page">
+    <header class="collab-header">
+        <div>
+            <span class="section-label"><i class="bi bi-briefcase-fill"></i> Collaborator Area</span>
+            <h1>{{ profile.display_name }}</h1>
+            <p>{{ profile.get_collaborator_type_display }} · {{ profile.organization }}</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% if profile.status == 'approved' and profile.is_public %}
+            <a href="{% url 'collaborators:detail' profile.slug %}" class="btn btn-outline-primary">
+                <i class="bi bi-eye me-1"></i> Public page
+            </a>
+            {% endif %}
+            <a href="{% url 'collaborators:edit' %}" class="btn btn-primary">
+                <i class="bi bi-pencil me-1"></i> Edit profile
+            </a>
+        </div>
+    </header>
+
+    {% if profile.status == 'pending' %}
+    <div class="collab-status-banner collab-status-pending" role="status">
+        <i class="bi bi-hourglass-split fs-4"></i>
+        <div>
+            <h2 class="h6 mb-1 fw-bold">Application pending review</h2>
+            <p class="mb-0 small">Our team is reviewing your collaborator application. Once approved, your verified role will be enabled and your profile can appear in the directory.</p>
+        </div>
+    </div>
+    {% elif profile.status == 'approved' %}
+    <div class="collab-status-banner collab-status-approved" role="status">
+        <i class="bi bi-patch-check-fill fs-4"></i>
+        <div>
+            <h2 class="h6 mb-1 fw-bold">Approved collaborator</h2>
+            <p class="mb-0 small">
+                Your collaborator profile is verified.
+                {% if profile.is_public %}
+                It is currently visible in the public directory.
+                {% else %}
+                Visibility is set to hidden, so it does not appear in the public directory right now.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    {% else %}
+    <div class="collab-status-banner collab-status-rejected" role="status">
+        <i class="bi bi-x-circle-fill fs-4"></i>
+        <div>
+            <h2 class="h6 mb-1 fw-bold">Application rejected</h2>
+            <p class="mb-0 small">Your previous submission was not approved. You can update your profile and save it to resubmit for review, or withdraw below.</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="dualyn-card p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 pb-3 border-bottom mb-3">
+            <div>
+                <h2 class="h5 mb-1">{{ profile.headline }}</h2>
+                {% if profile.location %}
+                <span class="text-ink-muted small"><i class="bi bi-geo-alt me-1"></i>{{ profile.location }}</span>
+                {% endif %}
+            </div>
+            {% if profile.website %}
+            <a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer nofollow ugc" class="btn btn-sm btn-outline-secondary">
+                Visit website <i class="bi bi-box-arrow-up-right ms-1"></i>
+            </a>
+            {% endif %}
+        </div>
+
+        {% if profile.about %}
+        <p class="text-ink-secondary mb-3" style="white-space: pre-line;">{{ profile.about }}</p>
+        {% endif %}
+
+        <div class="mb-4">
+            <span class="small fw-bold text-ink-muted text-uppercase d-block mb-2">Focus skills</span>
+            {% if profile.focus_skills.all %}
+            <div class="collab-skill-list">
+                {% for skill in profile.focus_skills.all %}
+                <span class="collab-skill-tag">{{ skill.name }}</span>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-ink-muted small mb-0">No focus skills selected.</p>
+            {% endif %}
+        </div>
+
+        <div class="pt-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="text-ink-muted small">Submitted {{ profile.created_at|date:"M d, Y" }}</span>
+            <form method="post" action="{% url 'collaborators:withdraw' %}" class="d-inline mb-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash me-1"></i> Withdraw collaborator profile
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -101,6 +101,9 @@ class SmokeTests(TestCase):
             reverse('skills:my_skills'),
             reverse('jobs:company_roles'),
             reverse('cohorts:student_cohorts'),
+            reverse('collaborators:directory'),
+            reverse('collaborators:apply'),
+            reverse('collaborators:workspace'),
             reverse('analysis:best_fit'),
             reverse('analysis:run'),
             reverse('analysis:report', kwargs={'pk': analysis.pk}),
@@ -127,6 +130,7 @@ class SmokeTests(TestCase):
             'admin:feedback_recommendationrating_changelist',
             'admin:cohorts_cohort_changelist',
             'admin:cohorts_cohortmembership_changelist',
+            'admin:collaborators_collaboratorprofile_changelist',
         ]
         for name in admin_changelists:
             urls.append(reverse(name))
@@ -143,6 +147,7 @@ class SmokeTests(TestCase):
             reverse('feedback:rate_recommendation', kwargs={'item_id': context['roadmap_item'].pk}),
             reverse('cohorts:join'),
             reverse('cohorts:create'),
+            reverse('collaborators:withdraw'),
         ]
 
     def _assert_user_can_get_urls_and_state_changing_are_405(self, context):
@@ -187,6 +192,7 @@ class SmokeTests(TestCase):
             reverse('dashboard'),
             reverse('accounts:login'),
             reverse('accounts:register'),
+            reverse('collaborators:directory'),
         ]
         for url in public_urls:
             response = client.get(url)
@@ -200,6 +206,9 @@ class SmokeTests(TestCase):
             reverse('jobs:company_roles'),
             reverse('cohorts:student_cohorts'),
             reverse('cohorts:professor_cohorts'),
+            reverse('collaborators:apply'),
+            reverse('collaborators:workspace'),
+            reverse('collaborators:edit'),
             reverse('analysis:best_fit'),
             reverse('analysis:run'),
             reverse('analysis:history'),

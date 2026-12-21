@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile.display_name }} — Collaborators — DUALYN{% endblock %}
+
+{% block extra_head %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/collaborators.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="collab-page">
+    <div class="mb-3">
+        <a href="{% url 'collaborators:directory' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to directory
+        </a>
+    </div>
+
+    <article class="dualyn-card p-4 p-md-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-4 border-bottom mb-4">
+            <div>
+                <span class="collab-type-badge {% if profile.collaborator_type == 'company' %}collab-type-company{% else %}collab-type-professor{% endif %} mb-2">
+                    <i class="bi {% if profile.collaborator_type == 'company' %}bi-building{% else %}bi-mortarboard{% endif %}"></i>
+                    {{ profile.get_collaborator_type_display }}
+                </span>
+                <h1 class="h2 mb-1">{{ profile.display_name }}</h1>
+                <div class="text-cobalt fw-semibold">{{ profile.organization }}</div>
+                <p class="text-ink-secondary mt-2 mb-0">{{ profile.headline }}</p>
+            </div>
+            <div class="d-flex flex-column align-items-md-end gap-2">
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                    <i class="bi bi-patch-check-fill me-1"></i> Verified Collaborator
+                </span>
+                {% if profile.location %}
+                <span class="text-ink-muted small"><i class="bi bi-geo-alt me-1"></i>{{ profile.location }}</span>
+                {% endif %}
+                {% if profile.website %}
+                <a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer nofollow ugc" class="btn btn-sm btn-outline-primary">
+                    Visit website <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if profile.about %}
+        <section class="mb-4">
+            <span class="section-label mb-2"><i class="bi bi-card-text"></i> About</span>
+            <p class="text-ink-secondary mb-0" style="white-space: pre-line;">{{ profile.about }}</p>
+        </section>
+        {% endif %}
+
+        <section>
+            <span class="section-label mb-2"><i class="bi bi-stars"></i> Focus Skills</span>
+            {% if profile.focus_skills.all %}
+            <div class="collab-skill-list">
+                {% for skill in profile.focus_skills.all %}
+                <span class="collab-skill-tag">{{ skill.name }}</span>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-ink-muted small mb-0">No focus skills listed yet.</p>
+            {% endif %}
+        </section>
+    </article>
+</div>
+{% endblock %}

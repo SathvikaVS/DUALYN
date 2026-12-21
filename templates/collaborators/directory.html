@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Collaborators — DUALYN{% endblock %}
+
+{% block extra_head %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/collaborators.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="collab-page">
+    <header class="collab-header">
+        <div>
+            <span class="section-label"><i class="bi bi-people-fill"></i> Network Directory</span>
+            <h1>Companies &amp; Professors</h1>
+            <p>Verified industry partners and academic researchers supporting DUALYN students.</p>
+        </div>
+        <div>
+            {% if user.is_authenticated %}
+                {% if user.collaborator_profile %}
+                <a href="{% url 'collaborators:workspace' %}" class="btn btn-primary">
+                    <i class="bi bi-briefcase-fill me-1"></i> Collaborator area
+                </a>
+                {% else %}
+                <a href="{% url 'collaborators:apply' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i> Become a collaborator
+                </a>
+                {% endif %}
+            {% else %}
+            <a href="{% url 'collaborators:apply' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i> Become a collaborator
+            </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="collab-toolbar">
+        <div class="collab-pills" role="navigation" aria-label="Filter collaborators by type">
+            <a href="{% url 'collaborators:directory' %}{% if query %}?q={{ query|urlencode }}{% endif %}" class="collab-pill {% if not selected_type %}active{% endif %}">
+                All <span class="collab-pill-count">{{ total_count }}</span>
+            </a>
+            <a href="{% url 'collaborators:directory' %}?type=company{% if query %}&q={{ query|urlencode }}{% endif %}" class="collab-pill {% if selected_type == 'company' %}active{% endif %}">
+                <i class="bi bi-building"></i> Companies <span class="collab-pill-count">{{ company_count }}</span>
+            </a>
+            <a href="{% url 'collaborators:directory' %}?type=professor{% if query %}&q={{ query|urlencode }}{% endif %}" class="collab-pill {% if selected_type == 'professor' %}active{% endif %}">
+                <i class="bi bi-mortarboard"></i> Professors <span class="collab-pill-count">{{ professor_count }}</span>
+            </a>
+        </div>
+
+        <form method="get" action="{% url 'collaborators:directory' %}" class="collab-search-form">
+            {% if selected_type %}
+            <input type="hidden" name="type" value="{{ selected_type }}">
+            {% endif %}
+            <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search name, org, or skill…" aria-label="Search collaborators">
+            <button type="submit" class="btn btn-outline-primary">Search</button>
+        </form>
+    </div>
+
+    {% if profiles %}
+    <div class="collab-grid">
+        {% for profile in profiles %}
+        <article class="dualyn-card dualyn-card-interactive collab-card">
+            <div class="collab-card-top">
+                <span class="collab-type-badge {% if profile.collaborator_type == 'company' %}collab-type-company{% else %}collab-type-professor{% endif %}">
+                    <i class="bi {% if profile.collaborator_type == 'company' %}bi-building{% else %}bi-mortarboard{% endif %}"></i>
+                    {{ profile.get_collaborator_type_display }}
+                </span>
+                {% if profile.location %}
+                <span class="text-ink-muted small"><i class="bi bi-geo-alt me-1"></i>{{ profile.location }}</span>
+                {% endif %}
+            </div>
+
+            <h2 class="h5 mb-1">{{ profile.display_name }}</h2>
+            <div class="text-cobalt fw-semibold small mb-2">{{ profile.organization }}</div>
+            <p class="text-ink-secondary small mb-3 flex-grow-1">{{ profile.headline }}</p>
+
+            {% if profile.focus_skills.all %}
+            <div class="collab-skill-list mb-3">
+                {% for skill in profile.focus_skills.all|slice:":6" %}
+                <span class="collab-skill-tag">{{ skill.name }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                <a href="{% url 'collaborators:detail' profile.slug %}" class="btn btn-sm btn-outline-primary">
+                    View profile <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+                {% if profile.website %}
+                <a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer nofollow ugc" class="small text-ink-muted">
+                    Website <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-4 d-flex justify-content-center" aria-label="Collaborators pagination">
+        <ul class="pagination mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?{% if selected_type %}type={{ selected_type }}&{% endif %}{% if query %}q={{ query|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+            <li class="page-item disabled">
+                <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?{% if selected_type %}type={{ selected_type }}&{% endif %}{% if query %}q={{ query|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="dualyn-card p-5 text-center">
+        <div class="empty-state">
+            <span class="empty-state-icon text-cobalt mb-2"><i class="bi bi-people fs-1"></i></span>
+            <h2 class="h5">No matching collaborators found</h2>
+            <p class="text-ink-muted small mb-3">Try adjusting your search or filter, or apply to be listed in the directory.</p>
+            <a href="{% url 'collaborators:directory' %}" class="btn btn-sm btn-outline-secondary">Reset filters</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -43,7 +43,10 @@ class CohortTests(TestCase):
         user = User.objects.create_user(username, email, 'pass12345')
         UserRole.objects.create(user=user, role=UserRole.STUDENT)
         if full_name:
-            Student_Profile.objects.create(User=user, Full_name=full_name, College='Test Univ')
+            Student_Profile.objects.update_or_create(
+                User=user,
+                defaults={'Full_name': full_name, 'College': 'Test Univ'},
+            )
         return user
 
     def _create_analysis(self, student, job_role, score, missing_skills):
@@ -234,20 +237,22 @@ class CohortTests(TestCase):
 
     def test_cross_professor_isolation_and_professor_cohort_creation(self):
         # Prof A creates a cohort via POST
-        self.client.force_login(self.prof_a)
-        res = self.client.post(reverse('cohorts:create'), {'name': 'ML Capstone'})
-        self.assertEqual(res.status_code, 302)
+        prof_a_client = Client()
+        prof_a_client.force_login(self.prof_a)
+        res = prof_a_client.post(reverse('cohorts:create'), {'name': 'ML Capstone'}, follow=True)
+        self.assertEqual(res.status_code, 200)
         new_cohort = Cohort.objects.get(name='ML Capstone')
         self.assertEqual(new_cohort.professor, self.prof_a)
 
         # Prof B sees only their own cohorts and gets 404 on Prof A's cohort dashboard
-        self.client.force_login(self.prof_b)
-        list_res = self.client.get(reverse('cohorts:professor_cohorts'))
+        prof_b_client = Client()
+        prof_b_client.force_login(self.prof_b)
+        list_res = prof_b_client.get(reverse('cohorts:professor_cohorts'))
         self.assertEqual(list_res.status_code, 200)
         self.assertNotContains(list_res, self.cohort_a.name)
         self.assertNotContains(list_res, new_cohort.name)
 
-        dash_res = self.client.get(reverse('cohorts:professor_dashboard', kwargs={'pk': self.cohort_a.pk}))
+        dash_res = prof_b_client.get(reverse('cohorts:professor_dashboard', kwargs={'pk': self.cohort_a.pk}))
         self.assertEqual(dash_res.status_code, 404)
 
     def test_student_company_and_anonymous_access_denied_to_professor_pages(self):

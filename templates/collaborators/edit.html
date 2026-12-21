@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Collaborator Profile — DUALYN{% endblock %}
+
+{% block extra_head %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/collaborators.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="collab-page">
+    <div class="dualyn-card collab-form-card">
+        <div class="card-header-clean mb-4">
+            <div>
+                <span class="section-label"><i class="bi bi-pencil-square"></i> Collaborator Area</span>
+                <h1 class="h3 mt-2 mb-1">Edit Profile</h1>
+                <p class="text-ink-muted small mb-0">
+                    {{ profile.get_collaborator_type_display }} · <strong>{{ profile.organization }}</strong>
+                </p>
+            </div>
+        </div>
+
+        {% if profile.status == 'rejected' %}
+        <div class="collab-status-banner collab-status-rejected" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <div>
+                <strong>Resubmission note:</strong> Your profile was previously rejected. Saving changes will send it back to pending review.
+            </div>
+        </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">
+                {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="{{ form.display_name.id_for_label }}" class="form-label">{{ form.display_name.label }}</label>
+                    {{ form.display_name }}
+                    {% for error in form.display_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-md-6">
+                    <label for="{{ form.location.id_for_label }}" class="form-label">{{ form.location.label }}</label>
+                    {{ form.location }}
+                    {% for error in form.location.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
+                    <label for="{{ form.headline.id_for_label }}" class="form-label">{{ form.headline.label }}</label>
+                    {{ form.headline }}
+                    {% for error in form.headline.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
+                    <label for="{{ form.website.id_for_label }}" class="form-label">{{ form.website.label }}</label>
+                    {{ form.website }}
+                    <div class="form-text">{{ form.website.help_text }}</div>
+                    {% for error in form.website.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
+                    <label for="{{ form.about.id_for_label }}" class="form-label">{{ form.about.label }}</label>
+                    {{ form.about }}
+                    {% for error in form.about.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
+                    <span class="form-label d-block">{{ form.focus_skills.label }}</span>
+                    <div class="collab-skill-chips">
+                        {% for checkbox in form.focus_skills %}
+                        <div class="collab-skill-chip">
+                            {{ checkbox.tag }}
+                            <label for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% for error in form.focus_skills.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        {{ form.is_public }}
+                        <label class="form-check-label" for="{{ form.is_public.id_for_label }}">{{ form.is_public.label }}</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                <a href="{% url 'collaborators:workspace' %}" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check2 me-1"></i> Save changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
