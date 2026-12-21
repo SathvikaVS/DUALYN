@@ -20,12 +20,10 @@
 
 <!-- Top Navigation -->
 <header>
-    <nav class="navbar navbar-expand-lg navbar-dark dualyn-navbar">
+    <nav class="navbar navbar-expand-xl navbar-dark dualyn-navbar">
         <div class="container">
             <a class="navbar-brand navbar-brand-wrap" href="{% url 'dashboard' %}" aria-label="DUALYN home">
-                <span class="brand-icon-box">
-                    <i class="bi bi-cpu-fill"></i>
-                </span>
+                <span class="brand-icon-box"><i class="bi bi-cpu-fill"></i></span>
                 <span class="brand-title">DUALYN</span>
                 <span class="brand-pill">AI CAREER</span>
             </a>
@@ -36,7 +34,7 @@
 
             <div class="collapse navbar-collapse" id="navMenu">
                 {% if user.is_authenticated %}
-                <ul class="navbar-nav me-auto ms-lg-4 gap-1">
+                <ul class="navbar-nav me-auto ms-xl-4 gap-1">
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
                             <i class="bi bi-grid-1x2"></i> Dashboard
@@ -53,37 +51,8 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.app_name == 'jobs' and request.resolver_match.url_name == 'company_roles' %}active{% endif %}" href="{% url 'jobs:company_roles' %}" {% if request.resolver_match.app_name == 'jobs' and request.resolver_match.url_name == 'company_roles' %}aria-current="page"{% endif %}>
-                            <i class="bi bi-briefcase"></i> Company roles
-                        </a>
-                    </li>
-                    {% if user.role_profile.role == 'company' or user.is_staff or user.role_profile.role == 'admin' %}
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.app_name == 'jobs' and request.resolver_match.url_name != 'company_roles' %}active{% endif %}" href="{% url 'jobs:manage_roles' %}" {% if request.resolver_match.app_name == 'jobs' and request.resolver_match.url_name != 'company_roles' %}aria-current="page"{% endif %}>
-                            <i class="bi bi-building"></i> Manage Roles
-                        </a>
-                    </li>
-                    {% endif %}
-                    {% if user.role_profile.role == 'professor' %}
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.app_name == 'cohorts' and 'professor' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'cohorts:professor_cohorts' %}" {% if request.resolver_match.app_name == 'cohorts' and 'professor' in request.resolver_match.url_name %}aria-current="page"{% endif %}>
-                            <i class="bi bi-mortarboard"></i> Cohorts
-                        </a>
-                    </li>
-                    {% endif %}
-                    <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'history' or request.resolver_match.url_name == 'compare' %}active{% endif %}" href="{% url 'analysis:history' %}" {% if request.resolver_match.url_name == 'history' or request.resolver_match.url_name == 'compare' %}aria-current="page"{% endif %}>
                             <i class="bi bi-graph-up-arrow"></i> My progress
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.app_name == 'feedback' %}active{% endif %}" href="{% url 'feedback:submit' %}" {% if request.resolver_match.app_name == 'feedback' %}aria-current="page"{% endif %}>
-                            <i class="bi bi-chat-heart"></i> Feedback
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.app_name == 'blog' %}active{% endif %}" href="{% url 'blog:post_list' %}" {% if request.resolver_match.app_name == 'blog' %}aria-current="page"{% endif %}>
-                            <i class="bi bi-journal-richtext"></i> Community
                         </a>
                     </li>
                     <li class="nav-item">
@@ -91,40 +60,53 @@
                             <i class="bi bi-people-fill"></i> Collaborators
                         </a>
                     </li>
-                    {% if user.is_staff or user.role_profile.role == 'admin' %}
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'triage' %}active{% endif %}" href="{% url 'feedback:triage' %}" {% if request.resolver_match.url_name == 'triage' %}aria-current="page"{% endif %}>
-                            <i class="bi bi-shield-check"></i> Triage
-                        </a>
-                    </li>
-                    {% endif %}
                     <li class="nav-item dropdown">
-                        <button class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'my_skills' or request.resolver_match.app_name == 'resumes' or request.resolver_match.url_name == 'profile' %}active{% endif %}" type="button" id="profileMenu" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-person-circle"></i> My profile
+                        <button class="nav-link dropdown-toggle {% if request.resolver_match.app_name == 'jobs' or request.resolver_match.app_name == 'blog' or request.resolver_match.app_name == 'feedback' or request.resolver_match.app_name == 'cohorts' %}active{% endif %}" type="button" id="exploreMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-compass"></i> Explore
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end nav-profile-menu" aria-labelledby="profileMenu">
-                            <li><a class="dropdown-item" href="{% url 'skills:my_skills' %}"><i class="bi bi-code-slash"></i> My skills</a></li>
-                            <li><a class="dropdown-item" href="{% url 'resumes:list' %}"><i class="bi bi-file-earmark-text"></i> My resumes</a></li>
-                            <li><a class="dropdown-item" href="{% url 'cohorts:student_cohorts' %}"><i class="bi bi-people"></i> My cohorts</a></li>
-                            <li><a class="dropdown-item" href="{% url 'collaborators:workspace' %}"><i class="bi bi-briefcase-fill"></i> Collaborator area</a></li>
-                            <li><a class="dropdown-item" href="{% url 'students:profile' %}"><i class="bi bi-person"></i> Personal details</a></li>
+                        <ul class="dropdown-menu nav-profile-menu" aria-labelledby="exploreMenu">
+                            <li><a class="dropdown-item" href="{% url 'jobs:company_roles' %}"><i class="bi bi-briefcase"></i> Company roles</a></li>
+                            <li><a class="dropdown-item" href="{% url 'blog:post_list' %}"><i class="bi bi-journal-richtext"></i> Community</a></li>
+                            <li><a class="dropdown-item" href="{% url 'feedback:submit' %}"><i class="bi bi-chat-heart"></i> Share feedback</a></li>
+                            {% if user.role_profile.role == 'company' or user.is_staff or user.role_profile.role == 'admin' %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'jobs:manage_roles' %}"><i class="bi bi-building"></i> Manage roles</a></li>
+                            {% endif %}
+                            {% if user.role_profile.role == 'professor' %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'cohorts:professor_cohorts' %}"><i class="bi bi-mortarboard"></i> Manage cohorts</a></li>
+                            {% endif %}
+                            {% if user.is_staff or user.role_profile.role == 'admin' %}
+                            <li><a class="dropdown-item" href="{% url 'feedback:triage' %}"><i class="bi bi-shield-check"></i> Feedback triage</a></li>
+                            {% endif %}
                         </ul>
                     </li>
                 </ul>
-                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
-                    <div class="user-badge-wrap">
-                        <div class="user-avatar-circle">
-                            {{ user.username|slice:":1" }}
-                        </div>
-                        <span class="user-display-name">{{ user.username }}</span>
-                    </div>
-                    <form method="post" action="{% url 'accounts:logout' %}" class="d-inline mb-0">
-                        {% csrf_token %}
-                        <button type="submit" class="nav-logout-btn" title="Sign out" aria-label="Sign out">
-                            <i class="bi bi-box-arrow-right me-1"></i> Sign out
+                <ul class="navbar-nav ms-xl-auto">
+                    <li class="nav-item dropdown">
+                        <button class="nav-link dropdown-toggle nav-user-toggle {% if request.resolver_match.url_name == 'my_skills' or request.resolver_match.app_name == 'resumes' or request.resolver_match.url_name == 'profile' %}active{% endif %}" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="user-avatar-circle">{{ user.username|slice:":1" }}</span>
+                            <span>{{ user.username }}</span>
                         </button>
-                    </form>
-                </div>
+                        <ul class="dropdown-menu dropdown-menu-end nav-profile-menu" aria-labelledby="userMenu">
+                            <li class="dropdown-header">Your account</li>
+                            <li><a class="dropdown-item" href="{% url 'students:profile' %}"><i class="bi bi-person"></i> My profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'skills:my_skills' %}"><i class="bi bi-code-slash"></i> My skills</a></li>
+                            <li><a class="dropdown-item" href="{% url 'resumes:list' %}"><i class="bi bi-file-earmark-text"></i> My resumes</a></li>
+                            {% if user.role_profile.role == 'student' %}
+                            <li><a class="dropdown-item" href="{% url 'cohorts:student_cohorts' %}"><i class="bi bi-people"></i> My cohorts</a></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{% url 'collaborators:workspace' %}"><i class="bi bi-briefcase-fill"></i> Collaborator area</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'accounts:logout' %}" class="mb-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item nav-signout-item"><i class="bi bi-box-arrow-right"></i> Sign out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
                 {% else %}
                 <ul class="navbar-nav ms-auto align-items-center gap-2">
                     <li class="nav-item">
@@ -137,13 +119,9 @@
                             <i class="bi bi-people-fill"></i> Collaborators
                         </a>
                     </li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Sign in</a></li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'accounts:login' %}">Sign in</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-primary btn-sm px-3" href="{% url 'accounts:register' %}">
-                            Get started <i class="bi bi-arrow-right ms-1"></i>
-                        </a>
+                        <a class="btn btn-primary btn-sm px-3" href="{% url 'accounts:register' %}">Get started <i class="bi bi-arrow-right ms-1"></i></a>
                     </li>
                 </ul>
                 {% endif %}
@@ -172,32 +150,16 @@
 </main>
 {% endblock %}
 
-<!-- Polished Dark Footer -->
+<!-- Simplified brand footer -->
 <footer class="dualyn-footer">
     <div class="container">
-        <div class="row g-4 align-items-center justify-content-between">
-            <div class="col-md-5">
-                <div class="footer-brand">
-                    <i class="bi bi-cpu-fill text-cobalt me-2"></i>DUALYN
-                </div>
-                <p class="text-ink-muted mb-0">
-                    A simple way to understand your skills and plan what to learn next.
-                </p>
-            </div>
-            <div class="col-md-6 text-md-end">
-                <div class="d-flex flex-wrap justify-content-md-end gap-3 mb-2">
-                    <a href="{% url 'dashboard' %}" class="footer-link">Dashboard</a>
-                    <a href="{% url 'analysis:run' %}" class="footer-link">Check a role</a>
-                    <a href="{% url 'skills:my_skills' %}" class="footer-link">My skills</a>
-                    <a href="{% url 'resumes:list' %}" class="footer-link">Resumes</a>
-                    <a href="{% url 'feedback:submit' %}" class="footer-link">Feedback</a>
-                    <a href="{% url 'blog:post_list' %}" class="footer-link">Community</a>
-                    <a href="{% url 'collaborators:directory' %}" class="footer-link">Collaborators</a>
-                </div>
-                <div class="d-flex flex-wrap justify-content-md-end align-items-center gap-3">
-                    <span class="text-ink-muted">&copy; 2026 DUALYN</span>
-                </div>
-            </div>
+        <div class="footer-content">
+            <a class="footer-brand" href="{% url 'dashboard' %}" aria-label="DUALYN home">
+                <span class="brand-icon-box"><i class="bi bi-cpu-fill"></i></span>
+                <span>DUALYN</span>
+            </a>
+            <p class="footer-tagline">Know your skills, close the gap</p>
+            <div class="footer-copyright">&copy; 2026 DUALYN</div>
         </div>
     </div>
 </footer>
