@@ -37,6 +37,7 @@ urlpatterns = [
     path('jobs/', include('jobs.urls')),
     path('cohorts/', include('cohorts.urls')),
     path('collaborators/', include('collaborators.urls')),
+    path('vacancies/', include('vacancies.urls')),
     path('blog/', include('Blog.urls')),
 ]
 

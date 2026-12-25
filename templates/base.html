@@ -60,6 +60,11 @@
                             <i class="bi bi-people-fill"></i> Collaborators
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.app_name == 'vacancies' %}active{% endif %}" href="{% url 'vacancies:directory' %}" {% if request.resolver_match.app_name == 'vacancies' %}aria-current="page"{% endif %}>
+                            <i class="bi bi-briefcase"></i> Vacancies
+                        </a>
+                    </li>
                     <li class="nav-item dropdown">
                         <button class="nav-link dropdown-toggle {% if request.resolver_match.app_name == 'jobs' or request.resolver_match.app_name == 'blog' or request.resolver_match.app_name == 'feedback' or request.resolver_match.app_name == 'cohorts' %}active{% endif %}" type="button" id="exploreMenu" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-compass"></i> Explore
@@ -119,6 +124,11 @@
                             <i class="bi bi-people-fill"></i> Collaborators
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.app_name == 'vacancies' %}active{% endif %}" href="{% url 'vacancies:directory' %}" {% if request.resolver_match.app_name == 'vacancies' %}aria-current="page"{% endif %}>
+                            <i class="bi bi-briefcase"></i> Vacancies
+                        </a>
+                    </li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Sign in</a></li>
                     <li class="nav-item">
                         <a class="btn btn-primary btn-sm px-3" href="{% url 'accounts:register' %}">Get started <i class="bi bi-arrow-right ms-1"></i></a>
@@ -159,7 +169,11 @@
                 <span>DUALYN</span>
             </a>
             <p class="footer-tagline">Know your skills, close the gap</p>
-            <div class="footer-copyright">&copy; 2026 DUALYN</div>
+            <div class="footer-copyright">
+                <span>&copy; 2026 DUALYN</span>
+                <span aria-hidden="true"> · </span>
+                <a href="{% url 'vacancies:directory' %}" class="text-reset text-decoration-underline">Vacancies</a>
+            </div>
         </div>
     </div>
 </footer>

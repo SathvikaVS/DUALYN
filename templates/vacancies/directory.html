@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Vacancies — DUALYN{% endblock %}
+
+{% block extra_head %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/vacancies.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="vacancies-page">
+    <header class="vacancies-header">
+        <div>
+            <span class="section-label"><i class="bi bi-briefcase"></i> Open Opportunities</span>
+            <h1>Vacancies</h1>
+            <p>Verified internships, full-time roles, and research positions posted by DUALYN partners.</p>
+        </div>
+        {% if user.is_authenticated and user.collaborator_profile.status == 'approved' %}
+        <div>
+            <a href="{% url 'vacancies:manage' %}" class="btn btn-primary">
+                <i class="bi bi-kanban me-1"></i> Manage vacancies
+            </a>
+        </div>
+        {% endif %}
+    </header>
+
+    <form method="get" action="{% url 'vacancies:directory' %}" class="vacancies-filter-bar">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4 col-lg-3">
+                <label for="id_q" class="form-label small fw-semibold">Search</label>
+                <input id="id_q" type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Title, org, location, role…">
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="id_type" class="form-label small fw-semibold">Type</label>
+                <select id="id_type" name="type" class="form-select form-select-sm">
+                    <option value="">All types</option>
+                    {% for val, label in employment_choices %}
+                    <option value="{{ val }}" {% if selected_type == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="id_mode" class="form-label small fw-semibold">Work mode</label>
+                <select id="id_mode" name="mode" class="form-select form-select-sm">
+                    <option value="">All modes</option>
+                    {% for val, label in work_mode_choices %}
+                    <option value="{{ val }}" {% if selected_mode == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="id_level" class="form-label small fw-semibold">Experience</label>
+                <select id="id_level" name="level" class="form-select form-select-sm">
+                    <option value="">All levels</option>
+                    {% for val, label in experience_choices %}
+                    <option value="{{ val }}" {% if selected_level == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="id_role" class="form-label small fw-semibold">Target role</label>
+                <select id="id_role" name="role" class="form-select form-select-sm">
+                    <option value="">All roles</option>
+                    {% for r in roles %}
+                    <option value="{{ r.pk }}" {% if selected_role == r.pk %}selected{% endif %}>{{ r.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-lg-1 d-flex gap-1">
+                <button type="submit" class="btn btn-sm btn-primary w-100">Filter</button>
+            </div>
+        </div>
+        {% if q or selected_type or selected_mode or selected_level or selected_role %}
+        <div class="mt-2">
+            <a href="{% url 'vacancies:directory' %}" class="small text-ink-muted">Clear all filters</a>
+        </div>
+        {% endif %}
+    </form>
+
+    {% if vacancies %}
+    <div class="vacancies-grid">
+        {% for vacancy in vacancies %}
+        <article class="dualyn-card dualyn-card-interactive vacancy-card">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <span class="vacancy-pill">
+                    {{ vacancy.get_employment_type_display }}
+                </span>
+                {% if vacancy.student_match is not None %}
+                <span class="vacancy-match-chip">
+                    <i class="bi bi-stars"></i> Your match {{ vacancy.student_match }}%
+                </span>
+                {% endif %}
+            </div>
+
+            <h2 class="h5 mb-1">
+                <a href="{% url 'vacancies:detail' vacancy.slug %}" class="text-ink">{{ vacancy.title }}</a>
+            </h2>
+
+            <div class="small mb-2">
+                {% if vacancy.collaborator.is_public and vacancy.collaborator.status == 'approved' %}
+                <a href="{% url 'collaborators:detail' vacancy.collaborator.slug %}" class="text-cobalt fw-semibold">{{ vacancy.collaborator.organization }}</a>
+                {% else %}
+                <span class="text-cobalt fw-semibold">{{ vacancy.collaborator.organization }}</span>
+                {% endif %}
+                {% if vacancy.location %}
+                <span class="text-ink-muted"> · <i class="bi bi-geo-alt"></i> {{ vacancy.location }}</span>
+                {% endif %}
+            </div>
+
+            <div class="vacancy-badges mb-3">
+                <span class="vacancy-pill">{{ vacancy.get_work_mode_display }}</span>
+                <span class="vacancy-pill">{{ vacancy.get_experience_level_display }}</span>
+                {% if vacancy.job_role %}
+                <span class="vacancy-pill"><i class="bi bi-bullseye"></i> {{ vacancy.job_role.title }}</span>
+                {% endif %}
+            </div>
+
+            <p class="text-ink-secondary small mb-3 flex-grow-1">{{ vacancy.description|truncatechars:140 }}</p>
+
+            <div class="pt-3 border-top d-flex justify-content-between align-items-center gap-2">
+                <span class="text-ink-muted small">
+                    {% if vacancy.deadline %}Closes {{ vacancy.deadline|date:"M d, Y" }}{% else %}Rolling applications{% endif %}
+                </span>
+                <a href="{% url 'vacancies:detail' vacancy.slug %}" class="btn btn-sm btn-outline-primary">
+                    View details <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-4 d-flex justify-content-center" aria-label="Vacancies pagination">
+        <ul class="pagination mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if selected_type %}type={{ selected_type }}&{% endif %}{% if selected_mode %}mode={{ selected_mode }}&{% endif %}{% if selected_level %}level={{ selected_level }}&{% endif %}{% if selected_role %}role={{ selected_role }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+            <li class="page-item disabled">
+                <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if selected_type %}type={{ selected_type }}&{% endif %}{% if selected_mode %}mode={{ selected_mode }}&{% endif %}{% if selected_level %}level={{ selected_level }}&{% endif %}{% if selected_role %}role={{ selected_role }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="dualyn-card p-5 text-center">
+        <div class="empty-state">
+            <span class="empty-state-icon text-cobalt mb-2"><i class="bi bi-briefcase fs-1"></i></span>
+            <h2 class="h5">No open vacancies found</h2>
+            <p class="text-ink-muted small mb-3">Try adjusting your search or filter selections.</p>
+            <a href="{% url 'vacancies:directory' %}" class="btn btn-sm btn-outline-secondary">Reset filters</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

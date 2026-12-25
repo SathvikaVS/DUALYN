@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Vacancies — DUALYN{% endblock %}
+
+{% block extra_head %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/vacancies.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="vacancies-page">
+    <header class="vacancies-header">
+        <div>
+            <span class="section-label"><i class="bi bi-kanban"></i> Collaborator Area</span>
+            <h1>Manage Vacancies</h1>
+            <p>{{ profile.organization }} · {{ open_count }} of {{ max_open }} open vacancies active.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'collaborators:workspace' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Collaborator area
+            </a>
+            <a href="{% url 'vacancies:create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i> Post vacancy
+            </a>
+        </div>
+    </header>
+
+    <div class="dualyn-card">
+        <div class="card-header-clean d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="h5 mb-0">Your vacancies</h2>
+                <p class="text-ink-muted small mb-0">{{ vacancies|length }} total listing{{ vacancies|length|pluralize }}</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table dualyn-table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Vacancy</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Deadline</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vacancy in vacancies %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'vacancies:detail' vacancy.slug %}" class="fw-semibold text-ink">{{ vacancy.title }}</a>
+                            <div class="text-ink-muted small">
+                                {{ vacancy.get_employment_type_display }} · {{ vacancy.get_work_mode_display }}
+                            </div>
+                        </td>
+                        <td class="small">{% if vacancy.job_role %}{{ vacancy.job_role.title }}{% else %}<span class="text-ink-muted">—</span>{% endif %}</td>
+                        <td>
+                            {% if vacancy.status == 'open' %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">Open</span>
+                            {% elif vacancy.status == 'closed' %}
+                            <span class="badge bg-secondary-subtle text-secondary border">Closed</span>
+                            {% else %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Draft</span>
+                            {% endif %}
+                            {% if vacancy.admin_hidden %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1">Hidden by staff</span>
+                            {% endif %}
+                        </td>
+                        <td class="small text-ink-muted">
+                            {% if vacancy.deadline %}{{ vacancy.deadline|date:"M d, Y" }}{% else %}None{% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                                {% if vacancy.status != 'open' %}
+                                <form method="post" action="{% url 'vacancies:status' vacancy.slug %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="open">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Publish</button>
+                                </form>
+                                {% else %}
+                                <form method="post" action="{% url 'vacancies:status' vacancy.slug %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="closed">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">Close</button>
+                                </form>
+                                {% endif %}
+                                <a href="{% url 'vacancies:edit' vacancy.slug %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <form method="post" action="{% url 'vacancies:delete' vacancy.slug %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <div class="empty-state">
+                                <span class="empty-state-icon text-muted mb-2"><i class="bi bi-briefcase fs-2"></i></span>
+                                <h5>No vacancies posted yet</h5>
+                                <p class="text-ink-muted small mb-3">Publish your first role to connect with DUALYN students matched to your skills.</p>
+                                <a href="{% url 'vacancies:create' %}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-plus-lg me-1"></i> Post vacancy
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

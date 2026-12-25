@@ -7,6 +7,7 @@ from django.utils.text import slugify
 from accounts.models import UserRole
 
 http_https_url_validator = URLValidator(schemes=['http', 'https'])
+web_url_validator = http_https_url_validator
 
 
 class CollaboratorProfileQuerySet(models.QuerySet):

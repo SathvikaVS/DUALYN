@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ vacancy.title }} — Vacancies — DUALYN{% endblock %}
+
+{% block extra_head %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/vacancies.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="vacancies-page">
+    <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <a href="{% url 'vacancies:directory' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to vacancies
+        </a>
+        {% if is_preview %}
+        <a href="{% url 'vacancies:manage' %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-kanban me-1"></i> Back to manage
+        </a>
+        {% endif %}
+    </div>
+
+    {% if is_preview %}
+    <div class="vacancy-preview-banner" role="status">
+        <i class="bi bi-eye-fill fs-5"></i>
+        <div>
+            <strong>Preview mode:</strong> This vacancy is not currently public ({{ vacancy.get_status_display }}{% if vacancy.admin_hidden %}, hidden by staff{% endif %}{% if vacancy.is_expired %}, deadline passed{% endif %}). Only you can see this page.
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="vacancy-detail-layout">
+        <article class="dualyn-card p-4 p-md-5">
+            <div class="pb-4 border-bottom mb-4">
+                <div class="vacancy-badges mb-2">
+                    <span class="vacancy-pill">{{ vacancy.get_employment_type_display }}</span>
+                    <span class="vacancy-pill">{{ vacancy.get_work_mode_display }}</span>
+                    <span class="vacancy-pill">{{ vacancy.get_experience_level_display }}</span>
+                    {% if vacancy.job_role %}
+                    <span class="vacancy-pill"><i class="bi bi-bullseye"></i> {{ vacancy.job_role.title }}</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="h2 mb-2">{{ vacancy.title }}</h1>
+
+                <div class="d-flex flex-wrap gap-3 text-ink-secondary small">
+                    <span>
+                        <i class="bi bi-building text-cobalt me-1"></i>
+                        {% if collaborator_is_public %}
+                        <a href="{% url 'collaborators:detail' vacancy.collaborator.slug %}" class="fw-semibold text-cobalt">{{ vacancy.collaborator.organization }}</a>
+                        {% else %}
+                        <strong class="text-ink">{{ vacancy.collaborator.organization }}</strong>
+                        {% endif %}
+                    </span>
+                    {% if vacancy.location %}
+                    <span><i class="bi bi-geo-alt me-1"></i>{{ vacancy.location }}</span>
+                    {% endif %}
+                    {% if vacancy.compensation %}
+                    <span><i class="bi bi-cash-stack me-1"></i>{{ vacancy.compensation }}</span>
+                    {% endif %}
+                    {% if vacancy.deadline %}
+                    <span><i class="bi bi-calendar-event me-1"></i>Deadline: {{ vacancy.deadline|date:"M d, Y" }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <section class="mb-4">
+                <span class="section-label mb-2"><i class="bi bi-file-text"></i> Role Description</span>
+                <p class="text-ink-secondary mb-0" style="white-space: pre-line;">{{ vacancy.description }}</p>
+            </section>
+
+            {% if vacancy.requirements %}
+            <section>
+                <span class="section-label mb-2"><i class="bi bi-list-check"></i> Requirements</span>
+                <p class="text-ink-secondary mb-0" style="white-space: pre-line;">{{ vacancy.requirements }}</p>
+            </section>
+            {% endif %}
+        </article>
+
+        <aside class="d-flex flex-column gap-4">
+            <section class="dualyn-card p-4">
+                <span class="section-label mb-2"><i class="bi bi-send"></i> Apply</span>
+                <h2 class="h5 mb-2">Ready to apply?</h2>
+                <p class="text-ink-muted small mb-3">
+                    Applications open on the partner's external site.
+                    {% if vacancy.deadline %}Apply before {{ vacancy.deadline|date:"M d, Y" }}.{% endif %}
+                </p>
+                <a href="{{ vacancy.apply_url }}" target="_blank" rel="noopener noreferrer nofollow ugc" class="btn btn-primary w-100">
+                    Apply externally <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+            </section>
+
+            <section class="dualyn-card p-4">
+                <span class="section-label mb-2"><i class="bi bi-stars"></i> How you match</span>
+                {% if vacancy.job_role %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 mb-0">{{ vacancy.job_role.title }}</h2>
+                    {% if latest_analysis %}
+                    <span class="vacancy-match-chip">{{ latest_analysis.readiness_score|floatformat:0 }}%</span>
+                    {% endif %}
+                </div>
+
+                {% if skill_rows %}
+                <div class="d-flex flex-column gap-2 my-3">
+                    {% for row in skill_rows %}
+                    <div class="vacancy-skill-row">
+                        <span class="small fw-semibold text-ink">{{ row.job_skill.skill.name }}</span>
+                        {% if row.gap_status %}
+                        <span class="badge {% if row.gap_status == 'covered' or row.gap_status == 'demonstrated' %}badge-status-covered{% elif row.gap_status == 'needs_improvement' or row.gap_status == 'mentioned' %}badge-status-needs_improvement{% else %}badge-status-missing{% endif %}">
+                            {{ row.gap_status_label }}
+                        </span>
+                        {% else %}
+                        <span class="text-ink-muted small">Weight {{ row.job_skill.importance_weight }}/5</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-ink-muted small my-2">No benchmark skills listed for this role yet.</p>
+                {% endif %}
+
+                {% if vacancy.is_public %}
+                <form method="post" action="{% url 'vacancies:check_match' vacancy.slug %}" class="mt-3 mb-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-lightning-charge me-1"></i> Check my match
+                    </button>
+                </form>
+                {% endif %}
+                {% else %}
+                <p class="text-ink-muted small mb-0">No target benchmark role is currently linked to this vacancy.</p>
+                {% endif %}
+            </section>
+        </aside>
+    </div>
+</div>
+{% endblock %}
