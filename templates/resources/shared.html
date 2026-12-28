@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Shared resources — DUALYN{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/resources.css' %}">{% endblock %}
+{% block content %}
+<div class="resource-page">
+    <header class="resource-hero resource-hero-compact">
+        <div><span class="section-label"><i class="bi bi-building"></i> Collaborator workspace</span><h1>Your shared resources.</h1><p>Manage submissions and follow review status before your links reach students.</p></div>
+        <div class="resource-hero-actions"><a class="btn btn-outline-primary" href="{% url 'resources:library' %}"><i class="bi bi-collection me-1"></i> View library</a><a class="btn btn-primary" href="{% url 'resources:create' %}"><i class="bi bi-plus-lg me-1"></i> Share a resource</a></div>
+    </header>
+    {% if resources %}
+    <div class="resource-shared-list">
+        {% for resource in resources %}
+        <article class="resource-shared-row">
+            <div class="resource-shared-icon"><i class="bi bi-{% if resource.resource_type == 'course' %}mortarboard{% elif resource.resource_type == 'video' %}play-btn{% else %}book-half{% endif %}"></i></div>
+            <div class="resource-shared-info"><h2><a href="{{ resource.get_absolute_url }}">{{ resource.title }}</a></h2><p>{{ resource.get_resource_type_display }} · {{ resource.get_level_display }} · Submitted {{ resource.created_at|date:"M d, Y" }}</p>{% if resource.review_note %}<small class="resource-review-feedback"><i class="bi bi-chat-left-text"></i> {{ resource.review_note }}</small>{% endif %}</div>
+            <span class="resource-status resource-status-{{ resource.status }}"><i class="bi bi-{% if resource.status == 'approved' %}check-circle{% elif resource.status == 'rejected' %}x-circle{% else %}hourglass-split{% endif %}"></i> {{ resource.get_status_display }}</span>
+            <div class="resource-shared-actions"><a href="{% url 'resources:update' resource.slug %}" aria-label="Edit {{ resource.title }}"><i class="bi bi-pencil"></i></a><a href="{% url 'resources:delete' resource.slug %}" aria-label="Delete {{ resource.title }}"><i class="bi bi-trash"></i></a></div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="resource-empty"><span><i class="bi bi-share"></i></span><h2>Your contribution starts here</h2><p>Share a free course, guide, tool or project idea with students.</p><a class="btn btn-primary" href="{% url 'resources:create' %}">Share a resource <i class="bi bi-arrow-right ms-1"></i></a></div>
+    {% endif %}
+</div>
+{% endblock %}

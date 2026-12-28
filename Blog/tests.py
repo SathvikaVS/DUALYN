@@ -16,7 +16,7 @@ class BlogTests(TestCase):
             author=self.alice, title="My internship story", post_type="experience", body="It went well."
         )
         self.draft = Post.objects.create(
-            author=self.alice, title="Secret draft", body="Not ready.", status=Post.Status.DRAFT
+            author=self.alice, title="Sec`ret draft", body="Not ready.", status=Post.Status.DRAFT
         )
 
     def login(self, user):

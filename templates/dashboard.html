@@ -135,6 +135,7 @@
                 <a href="{% url 'skills:my_skills' %}" class="dashboard-action-link"><i class="bi bi-code-slash"></i><span><strong>My skills</strong><small>Add or update your skills.</small></span><i class="bi bi-arrow-right"></i></a>
                 <a href="{% url 'resumes:list' %}" class="dashboard-action-link"><i class="bi bi-file-earmark-text"></i><span><strong>My resumes</strong><small>Review skills found in your resume.</small></span><i class="bi bi-arrow-right"></i></a>
                 {% if latest_resume %}<p class="dashboard-resume-note mb-0"><i class="bi bi-file-earmark-check"></i> Skills found in latest resume: {{ resume_skills_count }}</p>{% endif %}
+                <a href="{% url 'resources:recommended' %}" class="dashboard-action-link"><i class="bi bi-collection"></i><span><strong>Learning resources</strong><small>Find free resources for your next skill.</small></span><i class="bi bi-arrow-right"></i></a>
                 <a href="{% url 'students:profile' %}" class="dashboard-action-link"><i class="bi bi-person"></i><span><strong>Personal details</strong><small>Update your profile.</small></span><i class="bi bi-arrow-right"></i></a>
             </div>
         </div>

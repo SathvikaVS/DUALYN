@@ -66,10 +66,12 @@
                         </a>
                     </li>
                     <li class="nav-item dropdown">
-                        <button class="nav-link dropdown-toggle {% if request.resolver_match.app_name == 'jobs' or request.resolver_match.app_name == 'blog' or request.resolver_match.app_name == 'feedback' or request.resolver_match.app_name == 'cohorts' %}active{% endif %}" type="button" id="exploreMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button class="nav-link dropdown-toggle {% if request.resolver_match.app_name == 'jobs' or request.resolver_match.app_name == 'blog' or request.resolver_match.app_name == 'feedback' or request.resolver_match.app_name == 'cohorts' or request.resolver_match.app_name == 'resources' %}active{% endif %}" type="button" id="exploreMenu" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-compass"></i> Explore
                         </button>
                         <ul class="dropdown-menu nav-profile-menu" aria-labelledby="exploreMenu">
+                            <li><a class="dropdown-item" href="{% url 'resources:recommended' %}"><i class="bi bi-collection"></i> Learning resources</a></li>
+                            <li><a class="dropdown-item" href="{% url 'resources:my_learning' %}"><i class="bi bi-bookmark-check"></i> My learning</a></li>
                             <li><a class="dropdown-item" href="{% url 'jobs:company_roles' %}"><i class="bi bi-briefcase"></i> Company roles</a></li>
                             <li><a class="dropdown-item" href="{% url 'blog:post_list' %}"><i class="bi bi-journal-richtext"></i> Community</a></li>
                             <li><a class="dropdown-item" href="{% url 'feedback:submit' %}"><i class="bi bi-chat-heart"></i> Share feedback</a></li>
@@ -127,6 +129,11 @@
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.app_name == 'vacancies' %}active{% endif %}" href="{% url 'vacancies:directory' %}" {% if request.resolver_match.app_name == 'vacancies' %}aria-current="page"{% endif %}>
                             <i class="bi bi-briefcase"></i> Vacancies
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.app_name == 'resources' %}active{% endif %}" href="{% url 'resources:library' %}" {% if request.resolver_match.app_name == 'resources' %}aria-current="page"{% endif %}>
+                            <i class="bi bi-collection"></i> Resources
                         </a>
                     </li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Sign in</a></li>

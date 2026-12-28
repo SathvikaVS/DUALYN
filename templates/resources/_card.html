@@ -1,0 +1,25 @@
+<article class="resource-card">
+    <div class="resource-card-top">
+        <span class="resource-type"><i class="bi bi-{% if resource.resource_type == 'course' %}mortarboard{% elif resource.resource_type == 'video' %}play-btn{% elif resource.resource_type == 'tool' %}tools{% elif resource.resource_type == 'template' %}grid{% elif resource.resource_type == 'project' %}kanban{% else %}book-half{% endif %}"></i> {{ resource.get_resource_type_display }}</span>
+        <span class="resource-level">{{ resource.get_level_display }}</span>
+    </div>
+    <h2 class="resource-card-title"><a href="{{ resource.get_absolute_url }}">{{ resource.title }}</a></h2>
+    <p class="resource-card-description">{{ resource.description|truncatewords:24 }}</p>
+    {% if resource.reasons %}
+    <div class="resource-reasons">
+        {% for reason in resource.reasons %}
+        <span><i class="bi bi-stars"></i> {{ reason }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class="resource-tags">
+        {% for skill in resource.skills.all|slice:":4" %}
+        <span>{{ skill.name }}</span>
+        {% endfor %}
+        {% if resource.skills.count > 4 %}<span>+{{ resource.skills.count|add:"-4" }}</span>{% endif %}
+    </div>
+    <div class="resource-card-footer">
+        <span><i class="bi bi-building"></i> {{ resource.provider_name }}</span>
+        <a href="{{ resource.get_absolute_url }}" aria-label="View {{ resource.title }}"><i class="bi bi-arrow-up-right"></i></a>
+    </div>
+</article>

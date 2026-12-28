@@ -1,0 +1,11 @@
+{% if resources %}
+<div class="resource-inline-grid">
+    {% for resource in resources %}
+    <a href="{{ resource.get_absolute_url }}" class="resource-inline-card">
+        <span class="resource-type">{{ resource.get_resource_type_display }}</span>
+        <strong>{{ resource.title }}</strong>
+        <small><i class="bi bi-building"></i> {{ resource.provider_name }}</small>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}

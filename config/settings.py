@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'collaborators',
     'vacancies',
     'Blog.apps.BlogConfig',
+    'resources.apps.ResourcesConfig',
 ]
 
 MIDDLEWARE = [

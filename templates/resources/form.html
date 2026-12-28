@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if object %}Edit{% else %}Share{% endif %} a resource — DUALYN{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/resources.css' %}">{% endblock %}
+{% block content %}
+<div class="resource-page">
+    <a class="resource-back-link" href="{% url 'resources:shared' %}"><i class="bi bi-arrow-left"></i> Your shared resources</a>
+    <div class="resource-form-layout">
+        <header class="resource-form-intro">
+            <span class="section-label"><i class="bi bi-share"></i> Collaborator contribution</span>
+            <h1>{% if object %}Update your resource.{% else %}Share something useful.{% endif %}</h1>
+            <p>Give students a practical next step. Every submission is reviewed before it joins the public library.</p>
+            <div class="resource-review-note"><i class="bi bi-shield-check"></i><span><strong>Free and helpful</strong><small>Share links students can open for free. Updates are reviewed again before publishing.</small></span></div>
+        </header>
+        <form method="post" class="resource-form-card">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+            <div class="resource-form-field {% if field.name == 'description' %}resource-form-field-wide{% endif %}">
+                {% if field.field.widget.input_type == "checkbox" or field.field.widget.input_type == "select-multiple" %}
+                    {{ field.label_tag }}
+                {% else %}
+                    {{ field.label_tag }}
+                {% endif %}
+                {{ field }}
+                {% if field.help_text %}<small class="resource-help-text">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<span class="resource-field-error">{{ error }}</span>{% endfor %}
+            </div>
+            {% endfor %}
+            <div class="resource-form-actions"><a class="btn btn-outline-secondary" href="{% url 'resources:shared' %}">Cancel</a><button type="submit" class="btn btn-primary">{% if object %}Save changes{% else %}Submit for review{% endif %} <i class="bi bi-arrow-right ms-1"></i></button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

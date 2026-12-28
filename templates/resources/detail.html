@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ resource.title }} — DUALYN resources{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/resources.css' %}">{% endblock %}
+{% block content %}
+<div class="resource-page resource-detail-page">
+    <a class="resource-back-link" href="{% url 'resources:library' %}"><i class="bi bi-arrow-left"></i> Back to library</a>
+    <div class="resource-detail-layout">
+        <article class="resource-detail-main">
+            <div class="resource-detail-badges"><span class="resource-type"><i class="bi bi-book-half"></i> {{ resource.get_resource_type_display }}</span><span class="resource-level">{{ resource.get_level_display }}</span></div>
+            <h1>{{ resource.title }}</h1>
+            <p class="resource-provider"><i class="bi bi-building"></i> Shared by <strong>{{ resource.provider_name }}</strong></p>
+            <div class="resource-description">{{ resource.description|linebreaks }}</div>
+            <div class="resource-detail-section">
+                <h2>Skills you can build</h2>
+                <div class="resource-tags">{% for skill in resource.skills.all %}<span>{{ skill.name }}</span>{% endfor %}</div>
+            </div>
+            {% if resource.roles.exists %}
+            <div class="resource-detail-section">
+                <h2>Helpful for these roles</h2>
+                <div class="resource-tags">{% for role in resource.roles.all %}<span>{{ role.name }}</span>{% endfor %}</div>
+            </div>
+            {% endif %}
+            {% if related %}
+            <section class="resource-related">
+                <h2>Related resources</h2>
+                <div class="resource-related-list">{% for item in related %}<a href="{{ item.get_absolute_url }}"><span>{{ item.title }}<small>{{ item.provider_name }}</small></span><i class="bi bi-arrow-up-right"></i></a>{% endfor %}</div>
+            </section>
+            {% endif %}
+        </article>
+        <aside class="resource-detail-aside">
+            <div class="resource-action-card">
+                <span class="resource-card-kicker"><i class="bi bi-lightning-charge"></i> Ready when you are</span>
+                {% if resource.estimated_hours %}<p class="resource-time"><i class="bi bi-clock"></i> About {{ resource.estimated_hours }} hour{{ resource.estimated_hours|pluralize }}</p>{% endif %}
+                {% if resource.is_approved %}
+                <form method="post" action="{% url 'resources:open' resource.slug %}">{% csrf_token %}<button class="btn btn-primary w-100" type="submit">Open free resource <i class="bi bi-box-arrow-up-right ms-1"></i></button></form>
+                <form method="post" action="{% url 'resources:progress' resource.slug %}" class="resource-progress-form">
+                    {% csrf_token %}
+                    <label for="resource-progress">Your learning status</label>
+                    <select id="resource-progress" name="state">
+                        {% for value,label in states %}<option value="{{ value }}" {% if progress == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                    <button class="btn btn-outline-secondary w-100" type="submit">Save progress</button>
+                </form>
+                {% if progress %}<form method="post" action="{% url 'resources:progress' resource.slug %}" class="mt-2">{% csrf_token %}<input type="hidden" name="state" value="remove"><button type="submit" class="resource-remove-link">Remove from my learning</button></form>{% endif %}
+                <div class="resource-trust-note"><i class="bi bi-shield-check"></i><span>Links are reviewed before they appear in the library. Always check the provider’s terms.</span></div>
+                {% else %}
+                <p class="resource-review-feedback mb-0">This resource is not published yet. Only you and the review team can see it.</p>
+                {% endif %}
+            </div>
+            {% if is_provider %}
+            <div class="resource-owner-actions"><strong>Your resource</strong><a href="{% url 'resources:update' resource.slug %}">Edit resource <i class="bi bi-pencil"></i></a><a href="{% url 'resources:delete' resource.slug %}">Delete resource <i class="bi bi-trash"></i></a></div>
+            {% elif user.is_authenticated %}
+            <form method="post" action="{% url 'resources:report' resource.slug %}" class="resource-report-form">
+                {% csrf_token %}<label for="{{ report_form.reason.id_for_label }}">Report a problem</label>{{ report_form.reason }}
+                {% for error in report_form.reason.errors %}<span class="resource-field-error">{{ error }}</span>{% endfor %}
+                <button type="submit" class="resource-remove-link">Send report</button>
+            </form>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

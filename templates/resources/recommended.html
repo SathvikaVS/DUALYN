@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Recommended learning — DUALYN{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/resources.css' %}">{% endblock %}
+{% block content %}
+<div class="resource-page">
+    <header class="resource-hero">
+        <div>
+            <span class="section-label"><i class="bi bi-stars"></i> Learning resources</span>
+            <h1>Build your next skill.</h1>
+            <p>Free, practical resources shared by DUALYN’s company and educator community.</p>
+        </div>
+        <div class="resource-hero-actions">
+            <a class="btn btn-outline-primary" href="{% url 'resources:library' %}"><i class="bi bi-search me-1"></i> Browse library</a>
+            <a class="btn btn-primary" href="{% url 'resources:my_learning' %}"><i class="bi bi-bookmark-check me-1"></i> My learning</a>
+        </div>
+    </header>
+
+    <section class="resource-feature">
+        <div class="resource-feature-icon"><i class="bi bi-lightbulb"></i></div>
+        <div>
+            <strong>{% if personalised %}Picked for your latest role check{% else %}Fresh from our collaborators{% endif %}</strong>
+            <p class="mb-0">{% if personalised %}Recommendations use your latest skill-gap results and the role you checked.{% else %}Explore recently shared learning materials. Run a role check to get recommendations aligned to your skills.{% endif %}</p>
+        </div>
+        {% if not has_profile %}<a href="{% url 'analysis:run' %}" class="btn btn-sm btn-outline-primary ms-lg-auto">Check a role <i class="bi bi-arrow-right ms-1"></i></a>{% endif %}
+    </section>
+
+    <div class="resource-section-heading">
+        <div><h2>For your learning journey</h2><p>Useful next steps from collaborators and companies.</p></div>
+        <a href="{% url 'resources:library' %}" class="resource-text-link">See all resources <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="resource-grid">
+        {% for resource in resources %}
+        {% include "resources/_card.html" %}
+        {% empty %}
+        <div class="resource-empty">
+            <span><i class="bi bi-collection"></i></span>
+            <h2>New resources are on the way</h2>
+            <p>There aren’t any approved resources yet. Check back soon or browse the library.</p>
+            <a class="btn btn-outline-primary" href="{% url 'resources:library' %}">Explore library</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -39,6 +39,7 @@ urlpatterns = [
     path('collaborators/', include('collaborators.urls')),
     path('vacancies/', include('vacancies.urls')),
     path('blog/', include('Blog.urls')),
+    path('resources/', include('resources.urls')),
 ]
 
 if settings.DEBUG:

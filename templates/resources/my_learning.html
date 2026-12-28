@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My learning — DUALYN{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/resources.css' %}">{% endblock %}
+{% block content %}
+<div class="resource-page">
+    <header class="resource-hero resource-hero-compact">
+        <div><span class="section-label"><i class="bi bi-bookmark-check"></i> My learning</span><h1>Your progress, in one place.</h1><p>Keep track of saved resources, what you’re learning and what you’ve completed.</p></div>
+        <div class="resource-hero-actions"><a class="btn btn-outline-primary" href="{% url 'resources:recommended' %}"><i class="bi bi-stars me-1"></i> Recommendations</a><a class="btn btn-primary" href="{% url 'resources:library' %}">Browse library</a></div>
+    </header>
+    <section class="resource-learning-section">
+        <div class="resource-section-heading"><div><h2><i class="bi bi-play-circle me-2"></i>In progress</h2><p>Pick up where you left off.</p></div><span class="resource-count">{{ in_progress|length }}</span></div>
+        <div class="resource-grid">{% for resource in in_progress %}{% include "resources/_card.html" %}{% empty %}<p class="resource-inline-empty">Nothing in progress yet. Save a resource to start learning.</p>{% endfor %}</div>
+    </section>
+    <section class="resource-learning-section">
+        <div class="resource-section-heading"><div><h2><i class="bi bi-bookmark me-2"></i>Saved for later</h2><p>Your shortlist of resources to explore.</p></div><span class="resource-count">{{ saved|length }}</span></div>
+        <div class="resource-grid">{% for resource in saved %}{% include "resources/_card.html" %}{% empty %}<p class="resource-inline-empty">No saved resources yet.</p>{% endfor %}</div>
+    </section>
+    <section class="resource-learning-section">
+        <div class="resource-section-heading"><div><h2><i class="bi bi-check-circle me-2"></i>Completed</h2><p>Look back on the skills you’ve worked on.</p></div><span class="resource-count">{{ completed|length }}</span></div>
+        <div class="resource-grid">{% for resource in completed %}{% include "resources/_card.html" %}{% empty %}<p class="resource-inline-empty">Completed resources will show up here.</p>{% endfor %}</div>
+    </section>
+</div>
+{% endblock %}

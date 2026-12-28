@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Delete resource — DUALYN{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/resources.css' %}">{% endblock %}
+{% block content %}
+<div class="resource-page resource-delete-page">
+    <div class="resource-delete-card">
+        <span class="resource-delete-icon"><i class="bi bi-trash"></i></span>
+        <span class="section-label">Remove shared resource</span>
+        <h1>Delete “{{ object.title }}”?</h1>
+        <p>This will remove the resource from the library and your learning lists. This action can’t be undone.</p>
+        <form method="post">{% csrf_token %}<a class="btn btn-outline-secondary" href="{% url 'resources:shared' %}">Keep resource</a><button class="btn btn-danger" type="submit">Delete resource</button></form>
+    </div>
+</div>
+{% endblock %}
