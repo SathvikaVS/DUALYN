@@ -80,7 +80,8 @@ class Vacancy(models.Model):
     compensation = models.CharField(max_length=100, blank=True)
     description = models.TextField(max_length=5000)
     requirements = models.TextField(max_length=3000, blank=True)
-    apply_url = models.URLField(validators=[web_url_validator])
+    apply_url = models.URLField(blank=True, validators=[web_url_validator])
+    accepts_applications = models.BooleanField(default=False)
     deadline = models.DateField(null=True, blank=True)
     status = models.CharField(
         max_length=20,

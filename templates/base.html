@@ -103,6 +103,7 @@
                             {% if user.role_profile.role == 'student' %}
                             <li><a class="dropdown-item" href="{% url 'cohorts:student_cohorts' %}"><i class="bi bi-people"></i> My cohorts</a></li>
                             {% endif %}
+                            <li><a class="dropdown-item" href="{% url 'applications:mine' %}"><i class="bi bi-send-check"></i> My applications</a></li>
                             <li><a class="dropdown-item" href="{% url 'collaborators:workspace' %}"><i class="bi bi-briefcase-fill"></i> Collaborator area</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>

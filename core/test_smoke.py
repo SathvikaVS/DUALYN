@@ -107,6 +107,7 @@ class SmokeTests(TestCase):
             reverse('vacancies:directory'),
             reverse('vacancies:manage'),
             reverse('vacancies:create'),
+            reverse('applications:mine'),
             reverse('analysis:best_fit'),
             reverse('analysis:run'),
             reverse('analysis:report', kwargs={'pk': analysis.pk}),
@@ -135,6 +136,7 @@ class SmokeTests(TestCase):
             'admin:cohorts_cohortmembership_changelist',
             'admin:collaborators_collaboratorprofile_changelist',
             'admin:vacancies_vacancy_changelist',
+            'admin:applications_application_changelist',
         ]
         for name in admin_changelists:
             urls.append(reverse(name))
@@ -216,6 +218,7 @@ class SmokeTests(TestCase):
             reverse('collaborators:edit'),
             reverse('vacancies:manage'),
             reverse('vacancies:create'),
+            reverse('applications:mine'),
             reverse('analysis:best_fit'),
             reverse('analysis:run'),
             reverse('analysis:history'),

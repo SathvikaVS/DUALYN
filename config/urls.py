@@ -14,8 +14,10 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+import re
 from django.contrib import admin
-from django.urls import path,include
+from django.http import Http404
+from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from core.views import dashboard_view
@@ -23,7 +25,15 @@ from analysis.views import public_share_view
 from feedback.views import recommendation_triage_view
 
 
+def block_resume_media_view(request, *args, **kwargs):
+    raise Http404('Not found')
+
+
+_media_prefix = settings.MEDIA_URL.lstrip('/')
+
+
 urlpatterns = [
+    re_path(rf'^{re.escape(_media_prefix)}resumes(?:/.*)?$', block_resume_media_view),
     path('', dashboard_view, name='dashboard'),
     path('share/<str:token>/', public_share_view, name='public_share'),
     path('triage/', recommendation_triage_view, name='triage'),
@@ -38,6 +48,7 @@ urlpatterns = [
     path('cohorts/', include('cohorts.urls')),
     path('collaborators/', include('collaborators.urls')),
     path('vacancies/', include('vacancies.urls')),
+    path('applications/', include('applications.urls')),
     path('blog/', include('Blog.urls')),
     path('resources/', include('resources.urls')),
 ]

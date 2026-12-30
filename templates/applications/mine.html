@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}My Applications — DUALYN{% endblock %}
+
+{% block extra_head %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/applications.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="applications-page">
+    <header class="applications-header">
+        <div>
+            <span class="section-label"><i class="bi bi-send-check"></i> Candidate Tracker</span>
+            <h1>My Applications</h1>
+            <p>Track applications you submitted on DUALYN and review exactly what you shared with each employer.</p>
+        </div>
+        <div>
+            <a href="{% url 'vacancies:directory' %}" class="btn btn-primary">
+                <i class="bi bi-briefcase me-1"></i> Browse vacancies
+            </a>
+        </div>
+    </header>
+
+    {% if rows %}
+    <div class="d-flex flex-column gap-3">
+        {% for row in rows %}
+        <article class="dualyn-card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 pb-3 border-bottom mb-3">
+                <div>
+                    <h2 class="h5 mb-1">
+                        {% if row.app.vacancy and row.app.vacancy.is_public %}
+                        <a href="{% url 'vacancies:detail' row.app.vacancy.slug %}" class="text-ink">{{ row.app.vacancy_title }}</a>
+                        {% else %}
+                        <span>{{ row.app.vacancy_title }}</span>
+                        {% endif %}
+                    </h2>
+                    <div class="text-cobalt fw-semibold small">{{ row.app.organization }}</div>
+                    <div class="text-ink-muted small mt-1">Applied {{ row.app.applied_at|date:"M d, Y" }}</div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="app-status-chip app-status-{{ row.app.status }}">{{ row.app.get_status_display }}</span>
+                    {% if row.app.can_withdraw %}
+                    <form method="post" action="{% url 'applications:withdraw' row.app.reference %}" class="d-inline mb-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if row.is_removed %}
+            <div class="alert alert-secondary py-2 px-3 small mb-3" role="status">
+                <i class="bi bi-info-circle me-1"></i> This vacancy was removed by the partner. Your application record is kept here for your reference.
+            </div>
+            {% elif row.is_closed %}
+            <div class="alert alert-secondary py-2 px-3 small mb-3" role="status">
+                <i class="bi bi-lock me-1"></i> This vacancy is now closed to new applications.
+            </div>
+            {% endif %}
+
+            <div class="p-3 rounded bg-light border">
+                <div class="small fw-bold text-ink-muted text-uppercase mb-2">What was shared</div>
+                <div class="row g-2 small text-ink-secondary">
+                    <div class="col-md-6"><strong>Name:</strong> {{ row.app.applicant_name }}</div>
+                    <div class="col-md-6"><strong>Contact email:</strong> {{ row.app.contact_email }}</div>
+                    <div class="col-md-6">
+                        <strong>Resume:</strong>
+                        {% if row.resume_name %}{{ row.resume_name }}{% else %}<span class="text-ink-muted">Not shared</span>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Match score:</strong>
+                        {% if row.app.share_match and row.app.match_score is not None %}
+                        {{ row.app.match_score|floatformat:0 }}%
+                        {% else %}
+                        <span class="text-ink-muted">Not shared</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-12 mt-2">
+                        <strong>Cover note:</strong>
+                        <p class="mb-0 mt-1 text-ink-secondary" style="white-space: pre-line;">{{ row.app.cover_note }}</p>
+                    </div>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="dualyn-card p-5 text-center">
+        <div class="empty-state">
+            <span class="empty-state-icon text-cobalt mb-2"><i class="bi bi-send fs-1"></i></span>
+            <h2 class="h5">No applications yet</h2>
+            <p class="text-ink-muted small mb-3">Browse open vacancies on DUALYN and apply directly to opportunities accepting applications.</p>
+            <a href="{% url 'vacancies:directory' %}" class="btn btn-sm btn-primary">Explore vacancies</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

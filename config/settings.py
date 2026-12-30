@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'cohorts',
     'collaborators',
     'vacancies',
+    'applications',
     'Blog.apps.BlogConfig',
     'resources.apps.ResourcesConfig',
 ]

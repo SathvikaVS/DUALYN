@@ -1,7 +1,8 @@
+from functools import wraps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -26,13 +27,19 @@ ALLOWED_STATUS_VALUES = {
 }
 
 
-def _get_approved_collaborator_or_redirect(request):
-    profile = CollaboratorProfile.objects.filter(user=request.user).first()
-    if not profile:
-        return None, redirect('collaborators:apply')
-    if profile.status != CollaboratorProfile.STATUS_APPROVED:
-        return None, redirect('collaborators:workspace')
-    return profile, None
+def approved_collaborator_required(view_func):
+    """Require login and an approved CollaboratorProfile, attaching it as request.collaborator_profile."""
+    @login_required
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        profile = CollaboratorProfile.objects.filter(user=request.user).first()
+        if not profile:
+            return redirect('collaborators:apply')
+        if profile.status != CollaboratorProfile.STATUS_APPROVED:
+            return redirect('collaborators:workspace')
+        request.collaborator_profile = profile
+        return view_func(request, *args, **kwargs)
+    return _wrapped
 
 
 def directory_view(request):
@@ -140,6 +147,15 @@ def detail_view(request, slug):
 
     skill_rows = []
     latest_analysis = None
+    existing_application = None
+    if request.user.is_authenticated and not is_owner:
+        from applications.models import Application
+        existing_application = (
+            Application.objects
+            .filter(vacancy=vacancy, student=request.user)
+            .exclude(status=Application.STATUS_WITHDRAWN)
+            .first()
+        )
     if vacancy.job_role_id:
         top_job_skills = list(
             JobSkill.objects
@@ -169,8 +185,10 @@ def detail_view(request, slug):
 
     return render(request, 'vacancies/detail.html', {
         'vacancy': vacancy,
+        'is_owner': is_owner,
         'is_preview': is_preview,
         'collaborator_is_public': collaborator_is_public,
+        'existing_application': existing_application,
         'skill_rows': skill_rows,
         'latest_analysis': latest_analysis,
     })
@@ -193,17 +211,25 @@ def check_match_view(request, slug):
     return redirect('analysis:report', pk=analysis.pk)
 
 
-@login_required
+@approved_collaborator_required
 def manage_view(request):
     """Collaborator workspace to manage own vacancies."""
-    profile, redirect_response = _get_approved_collaborator_or_redirect(request)
-    if redirect_response:
-        return redirect_response
+    profile = request.collaborator_profile
 
     vacancies = list(
         Vacancy.objects
         .filter(collaborator=profile)
         .select_related('job_role')
+        .annotate(
+            active_applications_count=Count(
+                'applications',
+                filter=~Q(applications__status='withdrawn'),
+            ),
+            new_applications_count=Count(
+                'applications',
+                filter=Q(applications__status='submitted'),
+            ),
+        )
         .order_by('-updated_at', '-created_at', '-pk')
     )
     open_count = sum(1 for v in vacancies if v.status == Vacancy.STATUS_OPEN)
@@ -216,12 +242,10 @@ def manage_view(request):
     })
 
 
-@login_required
+@approved_collaborator_required
 def create_view(request):
     """Create a new vacancy owned by the logged-in approved collaborator."""
-    profile, redirect_response = _get_approved_collaborator_or_redirect(request)
-    if redirect_response:
-        return redirect_response
+    profile = request.collaborator_profile
 
     if request.method == 'POST':
         form = VacancyForm(request.POST, collaborator=profile)
@@ -241,12 +265,10 @@ def create_view(request):
     })
 
 
-@login_required
+@approved_collaborator_required
 def edit_view(request, slug):
     """Edit an existing vacancy owned by the logged-in approved collaborator."""
-    profile, redirect_response = _get_approved_collaborator_or_redirect(request)
-    if redirect_response:
-        return redirect_response
+    profile = request.collaborator_profile
 
     vacancy = get_object_or_404(Vacancy, slug=slug, collaborator=profile)
 
@@ -267,13 +289,11 @@ def edit_view(request, slug):
     })
 
 
-@login_required
+@approved_collaborator_required
 @require_POST
 def status_view(request, slug):
     """POST-only status transition for an owned vacancy."""
-    profile, redirect_response = _get_approved_collaborator_or_redirect(request)
-    if redirect_response:
-        return redirect_response
+    profile = request.collaborator_profile
 
     vacancy = get_object_or_404(Vacancy, slug=slug, collaborator=profile)
     new_status = (request.POST.get('status') or '').strip().lower()
@@ -308,13 +328,11 @@ def status_view(request, slug):
     return redirect('vacancies:manage')
 
 
-@login_required
+@approved_collaborator_required
 @require_POST
 def delete_view(request, slug):
     """POST-only deletion of an owned vacancy."""
-    profile, redirect_response = _get_approved_collaborator_or_redirect(request)
-    if redirect_response:
-        return redirect_response
+    profile = request.collaborator_profile
 
     vacancy = get_object_or_404(Vacancy, slug=slug, collaborator=profile)
     title = vacancy.title

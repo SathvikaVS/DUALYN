@@ -18,14 +18,14 @@ class VacancyForm(forms.ModelForm):
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
     apply_url = forms.URLField(
-        required=True,
+        required=False,
         validators=[web_url_validator],
-        label='Application URL',
+        label='External application URL (optional)',
         widget=forms.URLInput(attrs={
             'class': 'form-control',
             'placeholder': 'https://careers.example.com/job/123',
         }),
-        help_text='Must start with http:// or https://.',
+        help_text='Optional if accepting applications on DUALYN. Must start with http:// or https://.',
     )
     deadline = forms.DateField(
         required=False,
@@ -45,6 +45,7 @@ class VacancyForm(forms.ModelForm):
             'compensation',
             'description',
             'requirements',
+            'accepts_applications',
             'apply_url',
             'deadline',
             'status',
@@ -55,6 +56,7 @@ class VacancyForm(forms.ModelForm):
             'compensation': forms.TextInput(attrs={'placeholder': 'e.g., $25/hr or ₹6–8 LPA (optional)', 'maxlength': 100}),
             'description': forms.Textarea(attrs={'rows': 5, 'maxlength': 5000, 'placeholder': 'Role responsibilities, team context, and project impact…'}),
             'requirements': forms.Textarea(attrs={'rows': 4, 'maxlength': 3000, 'placeholder': 'Optional qualifications or preferred background…'}),
+            'accepts_applications': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
         labels = {
             'title': 'Vacancy title',
@@ -65,6 +67,7 @@ class VacancyForm(forms.ModelForm):
             'compensation': 'Compensation (optional)',
             'description': 'Description',
             'requirements': 'Requirements (optional)',
+            'accepts_applications': 'Accept applications directly on DUALYN',
             'status': 'Status',
         }
 
@@ -72,6 +75,8 @@ class VacancyForm(forms.ModelForm):
         self.collaborator = collaborator
         super().__init__(*args, **kwargs)
         for name, field in self.fields.items():
+            if name == 'accepts_applications':
+                continue
             existing = field.widget.attrs.get('class', '')
             if 'form-control' not in existing and 'form-select' not in existing:
                 cls = 'form-select' if isinstance(field.widget, forms.Select) else 'form-control'
@@ -100,6 +105,13 @@ class VacancyForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
+        apply_url = (cleaned_data.get('apply_url') or '').strip()
+        accepts_applications = bool(cleaned_data.get('accepts_applications'))
+        if not apply_url and not accepts_applications:
+            raise ValidationError(
+                'Provide either an external application URL or accept applications on DUALYN.'
+            )
+
         new_status = cleaned_data.get('status')
         deadline = cleaned_data.get('deadline')
         collab = self.collaborator or getattr(self.instance, 'collaborator', None)

@@ -73,6 +73,13 @@
                     {% for error in form.compensation.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                 </div>
                 <div class="col-12">
+                    <div class="form-check">
+                        {{ form.accepts_applications }}
+                        <label class="form-check-label" for="{{ form.accepts_applications.id_for_label }}">{{ form.accepts_applications.label }}</label>
+                    </div>
+                    {% for error in form.accepts_applications.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
                     <label for="{{ form.apply_url.id_for_label }}" class="form-label">{{ form.apply_url.label }}</label>
                     {{ form.apply_url }}
                     <div class="form-text">{{ form.apply_url.help_text }}</div>

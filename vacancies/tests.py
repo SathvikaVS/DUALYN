@@ -524,3 +524,93 @@ class VacancyTests(TestCase):
         vac.refresh_from_db()
         self.assertFalse(vac.admin_hidden)
         self.assertTrue(Vacancy.objects.public().filter(pk=vac.pk).exists())
+
+    def test_vacancy_form_accepts_applications_or_apply_url_and_detail_apply_card_states(self):
+        from applications.models import Application
+
+        self.client.force_login(self.user_a)
+        create_url = reverse('vacancies:create')
+
+        # Neither apply_url nor accepts_applications -> rejected
+        res_neither = self.client.post(create_url, {
+            'title': 'Missing Both Ways',
+            'job_role': self.role_backend.pk,
+            'employment_type': Vacancy.EMPLOYMENT_INTERNSHIP,
+            'work_mode': Vacancy.MODE_REMOTE,
+            'experience_level': Vacancy.LEVEL_FRESHER,
+            'description': 'Role description',
+            'apply_url': '',
+            'status': Vacancy.STATUS_OPEN,
+        })
+        self.assertEqual(res_neither.status_code, 200)
+        self.assertFalse(Vacancy.objects.filter(title='Missing Both Ways').exists())
+
+        # accepts_applications=True without apply_url -> valid
+        res_dualyn_only = self.client.post(create_url, {
+            'title': 'DUALYN Native Internship',
+            'job_role': self.role_backend.pk,
+            'employment_type': Vacancy.EMPLOYMENT_INTERNSHIP,
+            'work_mode': Vacancy.MODE_REMOTE,
+            'experience_level': Vacancy.LEVEL_FRESHER,
+            'description': 'Apply directly on DUALYN.',
+            'accepts_applications': True,
+            'apply_url': '',
+            'status': Vacancy.STATUS_OPEN,
+        })
+        self.assertRedirects(res_dualyn_only, reverse('vacancies:manage'))
+        vac = Vacancy.objects.get(title='DUALYN Native Internship')
+        self.assertTrue(vac.accepts_applications)
+        self.assertEqual(vac.apply_url, '')
+
+        # Owner sees "See applications" on detail card
+        detail_url = reverse('vacancies:detail', kwargs={'slug': vac.slug})
+        res_owner = self.client.get(detail_url)
+        self.assertContains(res_owner, 'See applications')
+
+        # Anonymous sees "Sign in to apply"
+        self.client.logout()
+        res_anon = self.client.get(detail_url)
+        self.assertContains(res_anon, 'Sign in to apply')
+
+        # Student sees "Apply on DUALYN"
+        self.client.force_login(self.student)
+        res_stud = self.client.get(detail_url)
+        self.assertContains(res_stud, 'Apply on DUALYN')
+
+        # Student with active application sees "You applied" + status, plus manage counts exclude withdrawn
+        app = Application.objects.create(
+            vacancy=vac,
+            student=self.student,
+            vacancy_title=vac.title,
+            organization=self.profile_a.organization,
+            applicant_name='Vac Student',
+            contact_email='stud@private.example.com',
+            cover_note='I am very interested in this internship role.',
+            status=Application.STATUS_SUBMITTED,
+        )
+        res_applied = self.client.get(detail_url)
+        self.assertContains(res_applied, 'You applied')
+        self.assertContains(res_applied, 'Submitted')
+
+        # Withdrawn application by other_student is excluded from manage counts
+        Application.objects.create(
+            vacancy=vac,
+            student=self.other_student,
+            vacancy_title=vac.title,
+            organization=self.profile_a.organization,
+            applicant_name='Other Student',
+            contact_email='other@private.example.com',
+            cover_note='Withdrawn application should not be counted.',
+            status=Application.STATUS_WITHDRAWN,
+        )
+        self.client.force_login(self.user_a)
+        res_manage = self.client.get(reverse('vacancies:manage'))
+        self.assertContains(res_manage, '1 application · 1 new')
+
+        # If apply_url is also set, external link shows alongside Apply on DUALYN
+        vac.apply_url = 'https://careers.example.com/native-plus-ext'
+        vac.save()
+        self.client.force_login(self.other_student)
+        res_both = self.client.get(detail_url)
+        self.assertContains(res_both, 'Apply on DUALYN')
+        self.assertContains(res_both, 'Apply externally')

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply for {{ vacancy.title }} — DUALYN{% endblock %}
+
+{% block extra_head %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/applications.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="applications-page">
+    <div class="mb-3">
+        <a href="{% url 'vacancies:detail' vacancy.slug %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to vacancy
+        </a>
+    </div>
+
+    <header class="applications-header">
+        <div>
+            <span class="section-label"><i class="bi bi-send-check"></i> Apply on DUALYN</span>
+            <h1>{{ vacancy.title }}</h1>
+            <p>{{ vacancy.collaborator.organization }}{% if vacancy.location %} · {{ vacancy.location }}{% endif %}</p>
+        </div>
+    </header>
+
+    <div class="applications-apply-layout">
+        <section class="dualyn-card p-4 p-md-5">
+            <h2 class="h5 mb-3">Your application details</h2>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label for="{{ form.applicant_name.id_for_label }}" class="form-label">{{ form.applicant_name.label }}</label>
+                    {{ form.applicant_name }}
+                    {% for error in form.applicant_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.contact_email.id_for_label }}" class="form-label">{{ form.contact_email.label }}</label>
+                    {{ form.contact_email }}
+                    {% for error in form.contact_email.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.cover_note.id_for_label }}" class="form-label">{{ form.cover_note.label }}</label>
+                    {{ form.cover_note }}
+                    {% for error in form.cover_note.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.resume.id_for_label }}" class="form-label">{{ form.resume.label }}</label>
+                    {{ form.resume }}
+                    {% for error in form.resume.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+
+                <div class="mb-4 p-3 rounded bg-light border">
+                    <div class="form-check">
+                        {{ form.share_match }}
+                        <label class="form-check-label fw-semibold" for="{{ form.share_match.id_for_label }}">
+                            {{ form.share_match.label }}
+                        </label>
+                    </div>
+                    {% if latest_analysis %}
+                    <div class="form-text mt-1">
+                        Your newest match for {{ vacancy.job_role.title }} is <strong>{{ latest_analysis.readiness_score|floatformat:0 }}%</strong> (checked {{ latest_analysis.created_at|date:"M d, Y" }}).
+                    </div>
+                    {% else %}
+                    <div class="form-text mt-1">
+                        No skill match check found for this role yet — leave unchecked or check your match on the vacancy page first.
+                    </div>
+                    {% endif %}
+                    {% for error in form.share_match.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Submit application <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </form>
+        </section>
+
+        <aside class="applications-privacy-panel">
+            <span class="section-label dark-label mb-2"><i class="bi bi-shield-lock"></i> Privacy Summary</span>
+            <h2>What {{ vacancy.collaborator.organization }} will see</h2>
+            <ul>
+                <li><i class="bi bi-check-circle"></i> <span><strong>Always shared:</strong> Your full name, contact email, and cover note.</span></li>
+                <li><i class="bi bi-file-earmark-check"></i> <span><strong>Resume:</strong> Shared only if you pick one above.</span></li>
+                <li><i class="bi bi-stars"></i> <span><strong>Skill match score:</strong> Shared only if you tick the checkbox above (unchecked by default).</span></li>
+                <li><i class="bi bi-eye-slash"></i> <span><strong>Nothing else:</strong> Your other resumes, projects, full gap reports, and other applications are never shared.</span></li>
+                <li><i class="bi bi-arrow-counterclockwise"></i> <span><strong>Withdraw anytime:</strong> Withdrawing hides your name, email, note, and resume from the employer going forward, though any file already downloaded stays with them.</span></li>
+            </ul>
+        </aside>
+    </div>
+</div>
+{% endblock %}
